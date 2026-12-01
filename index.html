@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Calendario Continuo de Pared</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body class="theme-slate-blue">
+  <!-- Top App Navigation Bar (Screen Only) -->
+  <header class="app-header no-print">
+    <div class="header-left">
+      <div class="logo-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+          <path d="M8 14h.01"></path>
+          <path d="M12 14h.01"></path>
+          <path d="M16 14h.01"></path>
+          <path d="M8 18h.01"></path>
+          <path d="M12 18h.01"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="app-title">WallPlan · Calendario Continuo de Pared</h1>
+        <div class="workspace-switcher-bar">
+          <span class="workspace-label">📁 Projecte:</span>
+          <select id="headerWorkspaceSelect" class="workspace-header-select" title="Canviar ràpidament de calendari">
+            <!-- Emplenat dinàmicament amb els calendaris guardats -->
+          </select>
+          <button id="btnOpenWorkspaceModal" class="btn-workspace-manage" title="Gestionar tots els calendaris (duplicar, reanomenar, eliminar)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            Gestionar
+          </button>
+          <button id="btnHeaderNewCal" class="btn-workspace-quick-add" title="Crear un nou calendari">+ Nou</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- Quick View Toggle -->
+      <div class="view-toggle">
+        <button id="viewContinuousBtn" class="toggle-btn active" title="Ver tira continua sin saltos de página">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+          Mural Continuo
+        </button>
+        <button id="viewPagesBtn" class="toggle-btn" title="Ver división exacta por hojas de impresión">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Vista Hojas (<span id="pageCountBadge">--</span>)
+        </button>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <button id="btnExportJson" class="btn btn-secondary" title="Exportar configuración y vacaciones a archivo JSON">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Guardar
+      </button>
+      <label class="btn btn-secondary btn-file" title="Cargar archivo JSON">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Cargar
+        <input type="file" id="inputImportJson" accept=".json" style="display:none;">
+      </label>
+      <button id="btnPrint" class="btn btn-primary" title="Abrir ventana de impresión / Guardar en PDF">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir / PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="app-layout">
+    <!-- Sidebar Controls (Screen Only) -->
+    <aside class="app-sidebar no-print">
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" data-tab="config">⚙️ Período & Diseño</button>
+        <button class="tab-btn" data-tab="team">👥 Equipo & Vacaciones</button>
+        <button class="tab-btn" data-tab="holidays">🎉 Festivos & Cierres</button>
+      </div>
+
+      <!-- TAB 1: Configuración de Período y Formato -->
+      <div class="tab-pane active" id="tab-config">
+        <!-- Preset Período -->
+        <div class="form-group">
+          <label class="form-label">Rango Rápido</label>
+          <div class="preset-chips">
+            <button class="chip" data-preset="current-year">Año Actual (<span class="lbl-current-year">2026</span>)</button>
+            <button class="chip" data-preset="next-year">Próximo Año (<span class="lbl-next-year">2027</span>)</button>
+            <button class="chip active" data-preset="academic">Septiembre - Agosto</button>
+            <button class="chip" data-preset="q1-q2">6 Meses (Ene-Jun)</button>
+            <button class="chip" data-preset="full-18m">18 Meses</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col">
+            <label class="form-label" for="startDate">Fecha Inicio</label>
+            <input type="date" id="startDate" class="form-control" value="2026-09-01">
+          </div>
+          <div class="form-group col">
+            <label class="form-label" for="endDate">Fecha Fin</label>
+            <input type="date" id="endDate" class="form-control" value="2027-08-31">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Opciones de Impresión & Paginación -->
+        <h3 class="section-title">Formato de Impresión & Hoja</h3>
+        
+        <div class="form-row">
+          <div class="form-group col">
+            <label class="form-label" for="pageSize">Tamaño de Hoja</label>
+            <select id="pageSize" class="form-control">
+              <option value="a4-landscape" selected>A4 Horizontal (Recomendado)</option>
+              <option value="a4-portrait">A4 Vertical</option>
+              <option value="a3-landscape">A3 Horizontal (Mural Grande)</option>
+              <option value="a3-portrait">A3 Vertical</option>
+            </select>
+          </div>
+          <div class="form-group col">
+            <label class="form-label" for="weeksPerPage">Semanas por Hoja</label>
+            <select id="weeksPerPage" class="form-control">
+              <option value="4">4 semanas (Más espacio p/escribir)</option>
+              <option value="6" selected>6 semanas (Equilibrado A4)</option>
+              <option value="8">8 semanas (Compacto)</option>
+              <option value="12">12 semanas (1 trimestre / hoja)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fontScale">Tamaño de Fuente (Días y Semanas)</label>
+          <select id="fontScale" class="form-control">
+            <option value="compact">Compacto (-15% más espacio p/notas)</option>
+            <option value="normal" selected>Normal / Equilibrado (100% estándar)</option>
+            <option value="large">Grande (+15% visibilidad)</option>
+            <option value="huge">Gigante (+30% mural A3 de pared)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Opciones de Ensamblaje y Pared</label>
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="showCutGuides" checked>
+              <span>Mostrar marcas de corte (✂️) y solapa de pegado</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="headerFirstPageOnly" checked>
+              <span>Encabezado de días (LUN, MAR...) solo en la Hoja 1 (Mural continuo)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="highlightWednesday" checked>
+              <span>Resaltar Miércoles como columna ancla / punto medio</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="showRightMonthSpine" checked>
+              <span>Columna lateral derecha con Nombre de Mes vertical</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="showPageNumbers" checked>
+              <span>Mostrar numeración de hojas (ej. Hoja 1 de 9)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Estilos y Alternancia de Meses -->
+        <h3 class="section-title">Paleta de Colores de Meses</h3>
+        <div class="theme-picker">
+          <div class="theme-option active" data-theme="theme-senyera">
+            <div class="theme-preview" style="background: linear-gradient(90deg, #fef08a 50%, #fecaca 50%); border-left: 5px solid #eab308; border-right: 5px solid #dc2626;"></div>
+            <span>Senyera (Groc / Vermell)</span>
+          </div>
+          <div class="theme-option" data-theme="theme-eco-white">
+            <div class="theme-preview" style="background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #0f172a; border-right: 5px solid #0f172a;"></div>
+            <span>🌱 Estalvi de Tinta (Fons Blanc)</span>
+          </div>
+          <div class="theme-option" data-theme="theme-white-duo">
+            <div class="theme-preview" style="background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #1e3a8a; border-right: 5px solid #b91c1c;"></div>
+            <span>⚪ Fons Blanc (Mes Bicolor Blau/Vermell)</span>
+          </div>
+          <div class="theme-option" data-theme="theme-slate-blue">
+            <div class="theme-preview" style="background: linear-gradient(90deg, #e0e7ff 50%, #dbeafe 50%); border-left: 5px solid #4f46e5; border-right: 5px solid #2563eb;"></div>
+            <span>Índigo / Azul Océano</span>
+          </div>
+          <div class="theme-option" data-theme="theme-emerald-teal">
+            <div class="theme-preview" style="background: linear-gradient(90deg, #d1fae5 50%, #ccfbf1 50%); border-left: 5px solid #059669; border-right: 5px solid #0d9488;"></div>
+            <span>Esmeralda / Menta</span>
+          </div>
+          <div class="theme-option" data-theme="theme-warm-sand">
+            <div class="theme-preview" style="background: linear-gradient(90deg, #fef3c7 50%, #ffedd5 50%); border-left: 5px solid #d97706; border-right: 5px solid #ea580c;"></div>
+            <span>Ámbar / Terracota</span>
+          </div>
+          <div class="theme-option" data-theme="theme-mono-ink">
+            <div class="theme-preview" style="background: linear-gradient(90deg, #f3f4f6 50%, #e5e7eb 50%); border-left: 5px solid #1f2937; border-right: 5px solid #4b5563;"></div>
+            <span>Minimalista B&N / Láser</span>
+          </div>
+          <div class="theme-option" data-theme="theme-nordic-frost">
+            <div class="theme-preview" style="background: linear-gradient(90deg, #ede9fe 50%, #fce7f3 50%); border-left: 5px solid #7c3aed; border-right: 5px solid #db2777;"></div>
+            <span>Púrpura / Frambuesa</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Opciones de Visualización de Días y Semanas -->
+        <h3 class="section-title">Detalles de Visualización</h3>
+        <div class="form-group">
+          <label class="form-label" for="weekStartDay">Primer día de la semana</label>
+          <select id="weekStartDay" class="form-control">
+            <option value="1" selected>Lunes (Estándar ISO / Laboral)</option>
+            <option value="0">Domingo</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="weekendDisplay">Fines de Semana</label>
+          <select id="weekendDisplay" class="form-control">
+            <option value="full" selected>Columnas completas Sábado y Domingo</option>
+            <option value="compact">Columna unificada Sábado/Domingo (ahorro espacio)</option>
+            <option value="workdays-only">Solo Lunes a Viernes</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="groupEqualWeekends">
+          <label class="checkbox-label" for="equalDayWidths">
+            <input type="checkbox" id="equalDayWidths">
+            <span><strong>Fines de semana iguales que entre semana</strong><br><small style="color: #94a3b8;">Desmarcado: fin de semana compacto (laboral). Marcado: todos los días iguales y números grandes (casa).</small></span>
+          </label>
+        </div>
+
+        <div class="form-group" id="groupWeekNumberCol">
+          <label class="form-label" for="weekNumberWidth">Columna Número de Semana</label>
+          <select id="weekNumberWidth" class="form-control">
+            <option value="normal" selected>Normal / Actual (estándar)</option>
+            <option value="reduced">Reducida</option>
+            <option value="extra-reduced">Más reducida</option>
+            <option value="hidden">Sin columna (oculta)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="monthBadgeStyle">Estilo del Nombre de Mes</label>
+          <select id="monthBadgeStyle" class="form-control">
+            <option value="banner-prominent" selected>Banda destacada en el Día 1 + Indicador en columna Semana</option>
+            <option value="badge-compact">Insignia elegante en esquina Día 1</option>
+            <option value="spine-vertical">Eje vertical en número de semana</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="calendarTitle">Títol del Calendari</label>
+          <input type="text" id="calendarTitle" class="form-control" placeholder="CALENDARI LABORAL 2026-2027">
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Logotipo Personalizado / Dynacast -->
+        <h3 class="section-title">Logotip de la Capçalera</h3>
+        <div class="card-box">
+          <div class="logo-upload-zone">
+            <div class="logo-preview-box" id="logoPreviewContainer">
+              <span id="logoPreviewPlaceholder" style="font-size:0.75rem; color:#94a3b8;">Logotip per defecte (Dynacast)</span>
+              <img id="logoPreviewImg" src="" alt="Previsualització" style="display:none; max-height:36px; max-width:180px; object-fit:contain;">
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <label class="btn btn-secondary btn-sm btn-file" style="flex:1; justify-content:center;">
+                📁 Pujar Logo (PNG, SVG, JPG)
+                <input type="file" id="inputCustomLogo" accept="image/*" style="display:none;">
+              </label>
+              <button id="btnResetLogo" class="btn btn-secondary btn-sm" title="Restablir al logotip original de Dynacast" style="display:none;">Restablir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Miembros del Equipo y Vacaciones -->
+      <div class="tab-pane" id="tab-team">
+        <div class="section-intro">
+          <p>Gestiona los miembros del equipo para asignar días de vacaciones o ausencias fácilmente.</p>
+        </div>
+
+        <!-- Add Member Form -->
+        <div class="card-box">
+          <h4 class="box-title">Nuevo Miembro</h4>
+          <div class="form-row">
+            <div class="form-group col-2">
+              <input type="text" id="newMemberName" class="form-control" placeholder="Nombre (ej. Marta G.)">
+            </div>
+            <div class="form-group col-auto">
+              <input type="color" id="newMemberColor" class="color-picker" value="#3b82f6" title="Color de vacaciones">
+            </div>
+            <div class="form-group col-auto">
+              <button id="btnAddMember" class="btn btn-primary btn-sm">+ Añadir</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Member List -->
+        <h4 class="sub-section-title">Miembros Registrados</h4>
+        <div id="membersList" class="members-list">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Asignación de Vacaciones (Días sueltos o Rangos) -->
+        <div class="card-box">
+          <h4 class="box-title">Asignar Vacaciones</h4>
+          
+          <div class="form-group">
+            <label class="form-label" for="vacationMemberSelect">Miembro del Equipo</label>
+            <select id="vacationMemberSelect" class="form-control">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- Mode Toggle: Rango vs Día Suelto -->
+          <div class="form-group">
+            <div class="day-status-toggles" style="grid-template-columns: 1fr 1fr;">
+              <label class="toggle-card">
+                <input type="radio" name="vacationModeRadio" value="range" checked>
+                <div class="card-inner">
+                  <span class="name">📅 Rango de Fechas</span>
+                </div>
+              </label>
+              <label class="toggle-card">
+                <input type="radio" name="vacationModeRadio" value="single">
+                <div class="card-inner">
+                  <span class="name">📌 Día Suelto</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Range Container -->
+          <div id="vacationRangeContainer">
+            <div class="form-row">
+              <div class="form-group col">
+                <label class="form-label" for="vacationStart">Desde</label>
+                <input type="date" id="vacationStart" class="form-control">
+              </div>
+              <div class="form-group col">
+                <label class="form-label" for="vacationEnd">Hasta</label>
+                <input type="date" id="vacationEnd" class="form-control">
+              </div>
+            </div>
+            <div class="checkbox-group mb-2">
+              <label class="checkbox-label">
+                <input type="checkbox" id="vacationSkipWeekends" checked>
+                <span>Excluir fines de semana</span>
+              </label>
+            </div>
+            <button id="btnApplyVacationRange" class="btn btn-primary btn-block">Aplicar Rango de Vacaciones</button>
+          </div>
+
+          <!-- Single Day Container -->
+          <div id="vacationSingleContainer" style="display:none;">
+            <div class="form-group">
+              <label class="form-label" for="vacationSingleDate">Fecha del Día de Vacaciones</label>
+              <input type="date" id="vacationSingleDate" class="form-control">
+            </div>
+            <button id="btnApplyVacationSingle" class="btn btn-primary btn-block">+ Asignar Día Suelto</button>
+          </div>
+        </div>
+
+        <!-- Resumen y Gestión de Vacaciones Asignadas -->
+        <div class="card-box">
+          <div class="d-flex justify-between align-center mb-2">
+            <h4 class="box-title mb-0">Días Asignados por Miembro</h4>
+          </div>
+          <div id="vacationsSummaryList" class="vacations-summary-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="hint-box">
+          💡 <strong>Tip interactivo:</strong> También puedes hacer clic directamente sobre cualquier día del calendario para añadir o quitar vacaciones con 1 solo clic.
+        </div>
+      </div>
+
+      <!-- TAB 3: Festivos y Cierres de Empresa -->
+      <div class="tab-pane" id="tab-holidays">
+        <!-- Quick Preset Holidays -->
+        <div class="card-box">
+          <h4 class="box-title">Cargar Festivos Automáticos</h4>
+          <div class="form-row">
+            <div class="form-group col">
+              <select id="holidayPresetSelect" class="form-control">
+                <option value="es-catalunya" selected>Catalunya (Festius Oficials)</option>
+                <option value="es-nacional">Espanya (Nacionals)</option>
+                <option value="es-madrid">Espanya (Madrid)</option>
+                <option value="es-valencia">Comunitat Valenciana</option>
+                <option value="es-andalucia">Andalusia</option>
+                <option value="es-paisvasco">País Basc</option>
+                <option value="custom">Personalitzats</option>
+              </select>
+            </div>
+            <div class="form-group col-auto">
+              <button id="btnLoadPresetHolidays" class="btn btn-secondary btn-sm">Cargar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Custom Holiday / Closure -->
+        <div class="card-box">
+          <h4 class="box-title">Añadir Festivo o Cierre</h4>
+          <div class="form-group">
+            <label class="form-label" for="eventDate">Fecha</label>
+            <input type="date" id="eventDate" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eventTitle">Nombre o Motivo</label>
+            <input type="text" id="eventTitle" class="form-control" placeholder="Ej: Fiesta Nacional, Puente Navidad, Cierre...">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eventType">Tipo de Día</label>
+            <select id="eventType" class="form-control">
+              <option value="holiday">🎉 Festivo Oficial</option>
+              <option value="closure">🏢 Cierre de Empresa / Vacaciones colectivas</option>
+              <option value="milestone">🚩 Hito / Entrega / Fecha Clave</option>
+            </select>
+          </div>
+          <button id="btnAddEvent" class="btn btn-primary btn-block">+ Registrar Día</button>
+        </div>
+
+        <!-- Active Holidays/Closures List -->
+        <div class="d-flex justify-between align-center mb-1">
+          <h4 class="sub-section-title mb-0">Días Registrados (<span id="eventCountBadge">0</span>)</h4>
+          <button id="btnClearAllEvents" class="btn-link-danger">Limpiar todos</button>
+        </div>
+        <div id="eventsList" class="events-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- Calendar Preview Workspace -->
+    <main class="app-workspace">
+      <!-- Info banner with quick hints -->
+      <div class="workspace-toolbar no-print">
+        <div class="toolbar-info">
+          <span class="badge-status" id="calendarPeriodLabel">Septiembre 2026 – Agosto 2027</span>
+          <span class="info-tag" id="calendarTotalWeeks">52 Semanas continuas</span>
+          <span class="info-tag" id="calendarPageCountInfo">9 Páginas A4</span>
+        </div>
+        <div class="toolbar-controls">
+          <span class="zoom-label">Zoom Vista:</span>
+          <button id="btnZoomOut" class="btn-icon" title="Reducir">-</button>
+          <span id="zoomLevelText">100%</span>
+          <button id="btnZoomIn" class="btn-icon" title="Ampliar">+</button>
+          <button id="btnResetZoom" class="btn-icon" title="Ajustar">Reset</button>
+        </div>
+      </div>
+
+      <!-- The Printable Calendar Canvas Wrapper -->
+      <div class="calendar-viewport" id="calendarViewport">
+        <div id="calendarRoot" class="calendar-container continuous-view">
+          <!-- Calendar pages or continuous stream generated by JS -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Interactive Day Inspector Modal (Clicking any day) -->
+  <div class="modal-overlay" id="dayModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modalDayTitle">Lunes 14 de Septiembre, 2026</h3>
+          <span class="modal-subtitle" id="modalDaySubtitle">Semana 38 · Día hábil</span>
+        </div>
+        <button class="modal-close" id="btnModalClose">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <!-- Quick Toggle Day Status -->
+        <div class="form-group">
+          <label class="form-label">Estado del Día</label>
+          <div class="day-status-toggles">
+            <label class="toggle-card" data-type="workday">
+              <input type="radio" name="dayStatusRadio" value="workday" checked>
+              <div class="card-inner">
+                <span class="icon">💼</span>
+                <span class="name">Día Laboral</span>
+              </div>
+            </label>
+            <label class="toggle-card" data-type="holiday">
+              <input type="radio" name="dayStatusRadio" value="holiday">
+              <div class="card-inner">
+                <span class="icon">🎉</span>
+                <span class="name">Festivo</span>
+              </div>
+            </label>
+            <label class="toggle-card" data-type="closure">
+              <input type="radio" name="dayStatusRadio" value="closure">
+              <div class="card-inner">
+                <span class="icon">🏢</span>
+                <span class="name">Cierre Empresa</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" id="holidayNameGroup" style="display:none;">
+          <label class="form-label" for="modalHolidayName">Motivo o Nombre del Festivo / Cierre</label>
+          <input type="text" id="modalHolidayName" class="form-control" placeholder="Ej: Fiesta Local de San Isidro">
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Team Members Vacation Checklist for this Day -->
+        <div class="form-group">
+          <label class="form-label">Vacaciones de Miembros este día</label>
+          <div id="modalMembersVacationList" class="modal-members-list">
+            <!-- Dynamically populated checkboxes with member colors -->
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Notes / Milestone for this Day -->
+        <div class="form-group">
+          <label class="form-label" for="modalDayNote">Nota / Hito / Entrega escrita</label>
+          <input type="text" id="modalDayNote" class="form-control" placeholder="Ej: Lanzamiento V2, Sprint Demo...">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnModalDeleteDayEvents" class="btn btn-danger-outline">Eliminar anotaciones</button>
+        <div class="d-flex gap-2">
+          <button id="btnModalCancel" class="btn btn-secondary">Cancelar</button>
+          <button id="btnModalSave" class="btn btn-primary">Guardar Cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Gestor de Projectes / Els Meus Calendaris -->
+  <div id="workspaceModal" class="modal-overlay">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="modal-icon">📁</span>
+          <div>
+            <h3 class="modal-title">Els Meus Calendaris</h3>
+            <p class="modal-subtitle">Gestiona els teus projectes, crea'n de nous o canvia entre calendaris guardats</p>
+          </div>
+        </div>
+        <button id="btnCloseWorkspaceModal" class="btn-close-modal" title="Tancar">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="workspace-actions-top">
+          <button id="btnCreateNewCalendar" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Crear Nou Calendari
+          </button>
+          <div class="d-flex gap-2">
+            <button id="btnExportWorkspace" class="btn btn-secondary" title="Exportar còpia de seguretat de tots els calendaris">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Backup Workspace
+            </button>
+            <label class="btn btn-secondary btn-file" title="Restaurar còpia de seguretat completa de calendaris">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Restaurar
+              <input type="file" id="inputImportWorkspace" accept=".json" style="display:none;">
+            </label>
+          </div>
+        </div>
+
+        <div class="workspace-grid-container">
+          <div id="workspaceCalendarGrid" class="workspace-cards-grid">
+            <!-- Dynamically populated calendar cards -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnDoneWorkspaceModal" class="btn btn-secondary">Tancar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Crear / Reanomenar Calendari -->
+  <div id="calendarFormModal" class="modal-overlay">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="modal-icon" id="calendarFormIcon">➕</span>
+          <div>
+            <h3 class="modal-title" id="calendarFormTitle">Crear Nou Calendari</h3>
+            <p class="modal-subtitle" id="calendarFormSubtitle">Introdueix un nom per al teu nou projecte</p>
+          </div>
+        </div>
+        <button id="btnCloseCalendarFormModal" class="btn-close-modal" title="Tancar">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="calendarFormNameInput">Nom del Calendari (Projecte)</label>
+          <input type="text" id="calendarFormNameInput" class="form-control" placeholder="Ex: Torns Taller Mecànic 2026, Oficina Tècnica..." autofocus>
+          <small class="form-help-text">Aquest nom identifica el projecte al gestor. (No el confonguis amb el text imprès a la làmina).</small>
+        </div>
+
+        <div id="calendarFormTemplateGroup" class="form-group">
+          <label class="form-label">Configuració Inicial</label>
+          <div class="template-options">
+            <label class="toggle-card active" data-template="current">
+              <input type="radio" name="calendarTemplateRadio" value="current" checked>
+              <div class="card-inner">
+                <span class="icon">📋</span>
+                <span class="name">Duplicar configuració actual</span>
+                <small>Manté el tema, logo i opcions</small>
+              </div>
+            </label>
+            <label class="toggle-card" data-template="clean">
+              <input type="radio" name="calendarTemplateRadio" value="clean">
+              <div class="card-inner">
+                <span class="icon">✨</span>
+                <span class="name">Plantilla en blanc</span>
+                <small>Comença de zero</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnCancelCalendarForm" class="btn btn-secondary">Cancel·lar</button>
+        <button id="btnSaveCalendarForm" class="btn btn-primary">Acceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toastNotification" class="toast-notification"></div>
+
+  <!-- Scripts -->
+  <script src="js/workspaceManager.js"></script>
+  <script src="js/calendarEngine.js"></script>
+  <script src="js/eventManager.js"></script>
+  <script src="js/printManager.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

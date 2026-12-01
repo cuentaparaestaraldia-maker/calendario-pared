@@ -1,0 +1,1019 @@
+/* ==========================================================================
+   WallPlan - Calendario Continuo de Pared (Print Stylesheet)
+   Optimizado para visibilidad desde lejos, números gigantes y ensamblaje de pared
+   ========================================================================== */
+
+@media print {
+  /* Reset and Hide Interface Elements */
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    box-sizing: border-box !important;
+  }
+
+  html, body {
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt;
+    overflow: visible !important;
+  }
+
+  .no-print,
+  .app-header,
+  .app-sidebar,
+  .workspace-toolbar,
+  .modal-overlay,
+  .toast-notification {
+    display: none !important;
+  }
+
+  .app-layout {
+    display: block !important;
+    height: auto !important;
+  }
+
+  .app-workspace {
+    display: block !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .calendar-viewport {
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    background: none !important;
+    overflow: visible !important;
+  }
+
+  .calendar-container,
+  #calendarRoot {
+    transform: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Page Break Logic */
+  .calendar-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 0 0 0 !important;
+    padding: 3.5mm 4mm 2mm 4mm !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+
+  .calendar-page:last-child {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  /* Header of each sheet with Dynacast Logo */
+  .page-top-header,
+  .continuous-main-header {
+    padding: 0 0 2mm 0 !important;
+    border-bottom: 2pt solid #0f172a !important;
+    margin-bottom: 2mm !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .dynacast-header-bar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4mm !important;
+  }
+
+  .dynacast-logo-wrap {
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .dynacast-logo {
+    height: 7mm !important;
+    width: auto !important;
+    display: block !important;
+  }
+
+  .dynacast-custom-logo {
+    max-height: 8mm !important;
+    max-width: 45mm !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+
+  .dynacast-header-divider {
+    width: 1.5pt !important;
+    height: 6mm !important;
+    background-color: #0f172a !important;
+  }
+
+  .dynacast-header-title h2 {
+    font-size: 13pt !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    letter-spacing: 0.04em !important;
+    margin: 0 !important;
+    text-transform: uppercase !important;
+  }
+
+  .page-index-indicator {
+    font-size: 7.5pt !important;
+    border: 1pt solid #94a3b8 !important;
+    background-color: #f1f5f9 !important;
+  }
+
+  /* Calendar Table */
+  .calendar-grid {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    flex: none !important;
+    margin: 0 !important;
+    border: 1.5pt solid #0f172a !important;
+  }
+
+  .calendar-grid tbody tr {
+    border-bottom: 0.75pt solid #cbd5e1 !important;
+  }
+
+  /* Colgroup widths in print */
+  col.col-week { width: 28mm !important; }
+  col.col-workday { width: 14.4% !important; }
+  col.col-weekend { width: 5.8% !important; }
+  col.col-month-right { width: 17mm !important; }
+
+  /* Equal Day Widths Option in Print (7 columnas idénticas de 11.94%) */
+  body.equal-weekends col.col-workday,
+  body.equal-weekends col.col-weekend,
+  .calendar-grid.equal-weekends col.col-workday,
+  .calendar-grid.equal-weekends col.col-weekend {
+    width: 11.94% !important;
+  }
+
+  /* Modalitats d'Amplada de la Columna Número de Setmana en Impressió */
+  /* 1. Reduïda (Estalvi d'espai, ~50% d'amplada: 15mm en A4) */
+  body.week-col-reduced col.col-week,
+  .calendar-grid.week-col-reduced col.col-week {
+    width: 15mm !important;
+  }
+  body.week-col-reduced .calendar-grid thead th.th-week,
+  .calendar-grid.week-col-reduced thead th.th-week {
+    width: 15mm !important;
+    font-size: 7.5pt !important;
+  }
+  body.week-col-reduced .td-week-number,
+  .calendar-grid.week-col-reduced .td-week-number {
+    width: 15mm !important;
+    border: 1.5pt solid #0f172a !important;
+  }
+  body.week-col-reduced .week-num-val,
+  .calendar-grid.week-col-reduced .week-num-val {
+    font-size: calc(var(--print-week-num-size, 60pt) * 0.55) !important;
+    letter-spacing: -0.04em !important;
+  }
+  body.week-col-reduced:not(.equal-weekends) col.col-workday,
+  .calendar-grid.week-col-reduced:not(.equal-weekends) col.col-workday {
+    width: 15.15% !important;
+  }
+  body.week-col-reduced:not(.equal-weekends) col.col-weekend,
+  .calendar-grid.week-col-reduced:not(.equal-weekends) col.col-weekend {
+    width: 6.1% !important;
+  }
+  body.week-col-reduced.equal-weekends col.col-workday,
+  body.week-col-reduced.equal-weekends col.col-weekend,
+  .calendar-grid.week-col-reduced.equal-weekends col.col-workday,
+  .calendar-grid.week-col-reduced.equal-weekends col.col-weekend {
+    width: 12.57% !important;
+  }
+
+  /* 2. Més Reduïda (Mínima amplada: 8.5mm en A4) */
+  body.week-col-extra-reduced col.col-week,
+  .calendar-grid.week-col-extra-reduced col.col-week {
+    width: 8.5mm !important;
+  }
+  body.week-col-extra-reduced .calendar-grid thead th.th-week,
+  .calendar-grid.week-col-extra-reduced thead th.th-week {
+    width: 8.5mm !important;
+    font-size: 6.5pt !important;
+    padding: 1mm 0.5mm !important;
+  }
+  body.week-col-extra-reduced .td-week-number,
+  .calendar-grid.week-col-extra-reduced .td-week-number {
+    width: 8.5mm !important;
+    border: 1pt solid #0f172a !important;
+  }
+  body.week-col-extra-reduced .week-num-val,
+  .calendar-grid.week-col-extra-reduced .week-num-val {
+    font-size: calc(var(--print-week-num-size, 60pt) * 0.30) !important;
+    letter-spacing: -0.02em !important;
+  }
+  body.week-col-extra-reduced:not(.equal-weekends) col.col-workday,
+  .calendar-grid.week-col-extra-reduced:not(.equal-weekends) col.col-workday {
+    width: 15.65% !important;
+  }
+  body.week-col-extra-reduced:not(.equal-weekends) col.col-weekend,
+  .calendar-grid.week-col-extra-reduced:not(.equal-weekends) col.col-weekend {
+    width: 6.3% !important;
+  }
+  body.week-col-extra-reduced.equal-weekends col.col-workday,
+  body.week-col-extra-reduced.equal-weekends col.col-weekend,
+  .calendar-grid.week-col-extra-reduced.equal-weekends col.col-workday,
+  .calendar-grid.week-col-extra-reduced.equal-weekends col.col-weekend {
+    width: 12.98% !important;
+  }
+
+  /* 3. Sense Columna de Setmana (Oculta al 100%) */
+  body.week-col-hidden col.col-week,
+  .calendar-grid.week-col-hidden col.col-week,
+  body.week-col-hidden thead th.th-week,
+  .calendar-grid.week-col-hidden thead th.th-week,
+  body.week-col-hidden .td-week-number,
+  .calendar-grid.week-col-hidden .td-week-number {
+    display: none !important;
+    width: 0 !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.week-col-hidden:not(.equal-weekends) col.col-workday,
+  .calendar-grid.week-col-hidden:not(.equal-weekends) col.col-workday {
+    width: 16.2% !important;
+  }
+  body.week-col-hidden:not(.equal-weekends) col.col-weekend,
+  .calendar-grid.week-col-hidden:not(.equal-weekends) col.col-weekend {
+    width: 6.5% !important;
+  }
+  body.week-col-hidden.equal-weekends col.col-workday,
+  body.week-col-hidden.equal-weekends col.col-weekend,
+  .calendar-grid.week-col-hidden.equal-weekends col.col-workday,
+  .calendar-grid.week-col-hidden.equal-weekends col.col-weekend {
+    width: 13.43% !important;
+  }
+  body.week-col-hidden.equal-weekends.no-month-spine col.col-workday,
+  body.week-col-hidden.equal-weekends.no-month-spine col.col-weekend,
+  .calendar-grid.week-col-hidden.equal-weekends.no-month-spine col.col-workday,
+  .calendar-grid.week-col-hidden.equal-weekends.no-month-spine col.col-weekend {
+    width: 14.28% !important;
+  }
+
+  .calendar-grid thead th {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    font-size: 8.5pt !important;
+    padding: 2mm 1mm !important;
+    border: 0.75pt solid #334155 !important;
+  }
+
+  .calendar-grid thead th.th-week {
+    width: 28mm !important;
+    background-color: #1e293b !important;
+    border-right: 2pt solid #0f172a !important;
+    color: #fca5a5 !important;
+    font-size: 10pt !important;
+    font-weight: 900 !important;
+  }
+
+  .calendar-grid thead th.th-wednesday {
+    background-color: #1e3a8a !important;
+    color: #ffffff !important;
+  }
+
+  .calendar-grid thead th.th-weekend {
+    background-color: #475569 !important;
+    color: #cbd5e1 !important;
+    font-size: 7.5pt !important;
+  }
+
+  body.equal-weekends .calendar-grid thead th.th-weekend,
+  .calendar-grid.equal-weekends thead th.th-weekend {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    font-size: 8.5pt !important;
+  }
+
+  .calendar-grid thead th.th-month-right {
+    width: 17mm !important;
+    background-color: #1e293b !important;
+    border-left: 2pt solid #0f172a !important;
+    font-size: 8.5pt !important;
+    font-weight: 900 !important;
+    padding: 1mm !important;
+  }
+
+  .td-month-spine {
+    width: 17mm !important;
+    border: 3.75pt solid var(--month-boundary-color, #0f172a) !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+  }
+
+  .td-month-spine.month-odd {
+    background-color: var(--month-a-badge-bg) !important;
+    color: var(--month-a-badge-text) !important;
+  }
+
+  .td-month-spine.month-even {
+    background-color: var(--month-b-badge-bg) !important;
+    color: var(--month-b-badge-text) !important;
+  }
+
+  .td-month-spine.split-top {
+    border-top: 1pt dashed #94a3b8 !important;
+  }
+
+  .td-month-spine.split-bottom {
+    border-bottom: 1pt dashed #94a3b8 !important;
+  }
+
+  /* Cuadrante Diagonal de Transición en Impresión */
+  .td-month-spine.month-transition {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    position: relative !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    border-left: 3.75pt solid var(--month-boundary-color, #06b6d4) !important;
+    border-right: 3.75pt solid var(--month-boundary-color, #06b6d4) !important;
+  }
+
+  .td-month-spine.no-border-top {
+    border-top: none !important;
+  }
+
+  .td-month-spine.no-border-bottom {
+    border-bottom: none !important;
+  }
+
+  .td-month-spine.month-boundary-top {
+    border-top: 7pt solid var(--month-boundary-color, #06b6d4) !important;
+  }
+
+  .td-month-spine.month-boundary-bottom {
+    border-bottom: 7pt solid var(--month-boundary-color, #06b6d4) !important;
+  }
+
+  .month-transition-viewport {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .month-diagonal-svg {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+  }
+
+  .month-diagonal-svg .poly-prev.month-odd {
+    fill: var(--month-a-badge-bg, #eab308) !important;
+  }
+
+  .month-diagonal-svg .poly-prev.month-even {
+    fill: var(--month-b-badge-bg, #dc2626) !important;
+  }
+
+  .month-diagonal-svg .poly-next.month-odd {
+    fill: var(--month-a-badge-bg, #eab308) !important;
+  }
+
+  .month-diagonal-svg .poly-next.month-even {
+    fill: var(--month-b-badge-bg, #dc2626) !important;
+  }
+
+  .month-diagonal-svg .line-diagonal {
+    stroke: var(--month-boundary-color, #06b6d4) !important;
+    stroke-width: 7pt !important;
+    vector-effect: non-scaling-stroke !important;
+  }
+
+  .month-spine-viewport {
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .month-spine-continuous-track {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-evenly !important;
+    padding: 2mm 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .spine-letter {
+    font-size: var(--print-spine-letter-size, 24pt) !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    -webkit-text-stroke: 5.6pt #0f172a !important;
+    paint-order: stroke fill !important;
+    text-shadow: 0 0 6pt rgba(0, 0, 0, 0.9), 0 2pt 4pt rgba(0, 0, 0, 0.7) !important;
+    line-height: 0.95 !important;
+  }
+
+  /* Week Row - Altura dinámica proporcional según el número de semanas por hoja */
+  .week-row {
+    height: var(--print-row-height, 28.5mm) !important;
+    min-height: var(--print-row-height, 28.5mm) !important;
+    max-height: var(--print-row-height, 28.5mm) !important;
+    border-bottom: 0.75pt solid #cbd5e1 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .week-row.year-boundary-row td {
+    border-top: 0.75pt solid #cbd5e1 !important;
+  }
+
+  /* Week Number Protagonist Column (Recuadro perimetral completo de 2pt sólido) */
+  .td-week-number {
+    width: 28mm !important;
+    height: var(--print-row-height, 28.5mm) !important;
+    max-height: var(--print-row-height, 28.5mm) !important;
+    box-sizing: border-box !important;
+    border: 2pt solid #0f172a !important;
+    background-color: transparent !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 0 !important;
+  }
+
+  .week-row.month-boundary-row .td-week-number {
+    border: 2pt solid #0f172a !important;
+  }
+
+  .week-num-val {
+    font-size: var(--print-week-num-size, 60pt) !important;
+    font-weight: 900 !important;
+    color: #1e3a8a !important;
+    line-height: 0.88 !important;
+    letter-spacing: -0.06em !important;
+    display: inline-block !important;
+  }
+
+  .week-num-label {
+    display: none !important;
+  }
+
+  .week-months-indicator {
+    display: none !important;
+  }
+
+  /* Day Cells - Cuadrantes entre semana (Grosor duplicado a 1.5pt) */
+  .td-day {
+    border: 1.5pt solid #cbd5e1 !important;
+    height: var(--print-row-height, 28.5mm) !important;
+    max-height: var(--print-row-height, 28.5mm) !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    vertical-align: top !important;
+  }
+
+  .day-cell-inner {
+    height: 100% !important;
+    min-height: var(--print-row-height, 28.5mm) !important;
+    max-height: var(--print-row-height, 28.5mm) !important;
+    box-sizing: border-box !important;
+    padding: 0.5mm 1mm !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  .td-day.month-odd {
+    background-color: var(--month-a-bg) !important;
+  }
+
+  .td-day.month-even {
+    background-color: var(--month-b-bg) !important;
+  }
+
+  /* Cuadrantes de fin de semana (+50% de grosor: 2.25pt) y números en negrita */
+  .td-day.td-weekend {
+    background-color: #f1f5f9 !important;
+    border: 2.25pt solid #475569 !important;
+  }
+
+  .td-day.td-weekend.month-boundary-top {
+    border-top: 7pt solid var(--month-boundary-color, #06b6d4) !important;
+  }
+
+  .td-day.td-weekend.month-boundary-left {
+    border-left: 7pt solid var(--month-boundary-color, #06b6d4) !important;
+  }
+
+  .td-day.td-weekend .day-number-giant {
+    font-size: var(--print-weekend-num-size, 22pt) !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    opacity: 1 !important;
+  }
+
+  body.equal-weekends .td-day.td-weekend .day-number-giant,
+  .calendar-grid.equal-weekends .td-day.td-weekend .day-number-giant {
+    font-size: var(--print-day-num-size, 46pt) !important;
+  }
+
+  body.equal-weekends .td-day.td-weekend .day-cell-inner,
+  .calendar-grid.equal-weekends .td-day.td-weekend .day-cell-inner {
+    padding: 0.5mm 1mm !important;
+  }
+
+  /* Eco / Ahorro de Tinta en Impresión */
+  body.theme-eco-white {
+    --month-boundary-color: #06b6d4 !important;
+  }
+
+  body.theme-eco-white .td-day:not(.is-holiday):not(.is-closure) {
+    background-color: #ffffff !important;
+  }
+
+  body.theme-eco-white .td-month-spine:not(.month-transition) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
+
+  body.theme-eco-white .spine-letter {
+    color: #0f172a !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+  }
+
+  body[data-page-size="a3-landscape"].theme-eco-white .spine-letter {
+    color: #0f172a !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+  }
+
+  body.theme-eco-white .td-day.td-weekend .day-number-giant {
+    color: #0f172a !important;
+  }
+
+  /* Tema Fons Blanc + Mes Bicolor en Impressió (Fons de mes clarit alternant que coincideix amb el triangle) */
+  body.theme-white-duo {
+    --month-boundary-color: #06b6d4 !important;
+    --month-a-accent: #1e3a8a !important;
+    --month-b-accent: #b91c1c !important;
+  }
+
+  body.theme-white-duo .td-day:not(.is-holiday):not(.is-closure) {
+    background-color: #ffffff !important;
+  }
+
+  body.theme-white-duo .td-month-spine:not(.month-transition).month-odd {
+    background: #e0f2fe !important;
+    background-color: #e0f2fe !important;
+  }
+
+  body.theme-white-duo .td-month-spine:not(.month-transition).month-even {
+    background: #fee2e2 !important;
+    background-color: #fee2e2 !important;
+  }
+
+  body.theme-white-duo .td-month-spine.month-odd .spine-letter {
+    color: #1e3a8a !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+    font-weight: 900 !important;
+  }
+
+  body.theme-white-duo .td-month-spine.month-even .spine-letter {
+    color: #991b1b !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+    font-weight: 900 !important;
+  }
+
+  body[data-page-size="a3-landscape"].theme-white-duo .td-month-spine.month-odd .spine-letter {
+    color: #1e3a8a !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+  }
+
+  body[data-page-size="a3-landscape"].theme-white-duo .td-month-spine.month-even .spine-letter {
+    color: #991b1b !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+  }
+
+  body.theme-white-duo .month-diagonal-svg .poly-prev.month-odd {
+    fill: #e0f2fe !important;
+  }
+
+  body.theme-white-duo .month-diagonal-svg .poly-prev.month-even {
+    fill: #fee2e2 !important;
+  }
+
+  body.theme-white-duo .month-diagonal-svg .poly-next.month-odd {
+    fill: #e0f2fe !important;
+  }
+
+  body.theme-white-duo .month-diagonal-svg .poly-next.month-even {
+    fill: #fee2e2 !important;
+  }
+
+  body.theme-white-duo .td-day.td-weekend .day-number-giant {
+    color: #0f172a !important;
+  }
+
+  /* Month Transition Boundaries in Print - Línea rotulador 7pt en color cian */
+  .td-day.month-boundary-left {
+    border-left: 7pt solid var(--month-boundary-color, #06b6d4) !important;
+  }
+
+  .td-day.month-boundary-top {
+    border-top: 7pt solid var(--month-boundary-color, #06b6d4) !important;
+  }
+
+  .td-day.month-boundary-left.month-boundary-top {
+    border-left: 7pt solid var(--month-boundary-color, #06b6d4) !important;
+    border-top: 7pt solid var(--month-boundary-color, #06b6d4) !important;
+  }
+
+  /* Year Transition Boundaries in Print: Ribeteado transversal tipo tubo de barbero en azul y blanco */
+  .td-day.year-boundary-top::before {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 2.5mm !important;
+    background: repeating-linear-gradient(
+      -45deg,
+      #1e3a8a 0mm,
+      #1e3a8a 2.5mm,
+      #ffffff 2.5mm,
+      #ffffff 5mm
+    ) !important;
+    border-bottom: 0.5pt solid #0f172a !important;
+    z-index: 3 !important;
+    display: block !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .td-day.year-boundary-left::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 3mm !important;
+    background: repeating-linear-gradient(
+      -45deg,
+      #1e3a8a 0mm,
+      #1e3a8a 2.5mm,
+      #ffffff 2.5mm,
+      #ffffff 5mm
+    ) !important;
+    border-right: 0.5pt solid #0f172a !important;
+    z-index: 3 !important;
+    display: block !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .new-year-badge {
+    display: inline-block !important;
+    background-color: #1e3a8a !important;
+    color: #ffffff !important;
+    border: 1pt solid #0f172a !important;
+    font-size: 6.5pt !important;
+    font-weight: 900 !important;
+    padding: 0.5mm 1.5mm !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  .day-number-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    line-height: 0.82 !important;
+  }
+
+  /* GIANT NUMBER IN PRINT (Visible from far away) */
+  .day-number-giant {
+    font-size: var(--print-day-num-size, 46pt) !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    line-height: 0.82 !important;
+    letter-spacing: -0.06em !important;
+  }
+
+  .month-start-badge {
+    font-size: 6pt !important;
+    padding: 0.5mm 1.5mm !important;
+  }
+
+  /* Holiday & Closure in Print (Prioridad absoluta sobre miércoles, alternancia de mes y fines de semana) */
+  body.theme-eco-white .td-day.is-holiday,
+  .td-day.is-holiday,
+  .td-day.is-holiday.is-wednesday,
+  .td-day.is-holiday.td-weekend,
+  .td-day.month-odd.is-holiday,
+  .td-day.month-even.is-holiday,
+  .td-day.month-odd.is-wednesday.is-holiday,
+  .td-day.month-even.is-wednesday.is-holiday {
+    background-color: #ef4444 !important;
+  }
+
+  body.theme-eco-white .td-day.is-holiday .day-number-giant,
+  .td-day.is-holiday .day-number-giant {
+    color: #ffffff !important;
+  }
+
+  body.theme-eco-white .td-day.is-closure,
+  .td-day.is-closure,
+  .td-day.is-closure.is-wednesday,
+  .td-day.is-closure.td-weekend,
+  .td-day.month-odd.is-closure,
+  .td-day.month-even.is-closure,
+  .td-day.month-odd.is-wednesday.is-closure,
+  .td-day.month-even.is-wednesday.is-closure {
+    background-color: #f97316 !important;
+  }
+
+  body.theme-eco-white .td-day.is-closure .day-number-giant,
+  .td-day.is-closure .day-number-giant {
+    color: #ffffff !important;
+  }
+
+  /* Vacation Bubbles in Print (Fila horizontal de globitos compactos con iniciales) */
+  .vacation-bubbles-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 1mm !important;
+    padding: 0.5mm 0 !important;
+    flex-wrap: wrap !important;
+  }
+
+  .vacation-bubble {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 4.5mm !important;
+    height: 4.5mm !important;
+    padding: 0 1mm !important;
+    border-radius: 2.5mm !important;
+    font-size: 5.5pt !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    line-height: 1 !important;
+    border: 0.5pt solid rgba(0, 0, 0, 0.25) !important;
+  }
+
+  .vacation-bubble.vacation-more-tag {
+    background-color: #475569 !important;
+    font-size: 4.5pt !important;
+  }
+
+  .event-title-mini, .day-note-mini {
+    font-size: 5.5pt !important;
+    padding: 0.5pt 2pt !important;
+  }
+
+  /* Assembly Cut & Overlap Strip */
+  .assembly-overlap-footer {
+    margin-top: auto !important;
+    padding: 1.5mm 0 0 0 !important;
+    border-top: 1pt dashed #64748b !important;
+    background: transparent !important;
+    font-size: 6pt !important;
+    color: #475569 !important;
+  }
+
+  /* ==========================================================================
+     ADAPTACIONES DE IMPRESIÓN PARA HOJAS A3 (ESCALA GIGANTE PROPORCIONAL)
+     ========================================================================== */
+  body[data-page-size="a3-landscape"] col.col-week { width: 38mm !important; }
+  body[data-page-size="a3-landscape"] col.col-month-right { width: 24mm !important; }
+  body[data-page-size="a3-landscape"] .calendar-grid thead th.th-week { width: 38mm !important; font-size: 13pt !important; }
+  body[data-page-size="a3-landscape"] .calendar-grid thead th.th-month-right { width: 24mm !important; font-size: 11pt !important; }
+  body[data-page-size="a3-landscape"] .calendar-grid thead th { font-size: 11pt !important; padding: 2.5mm 1mm !important; }
+  body[data-page-size="a3-landscape"] .td-month-spine { width: 24mm !important; }
+  body[data-page-size="a3-landscape"] .spine-letter { font-size: var(--print-spine-letter-size, 34pt) !important; -webkit-text-stroke: 4.5pt #0f172a !important; line-height: 0.95 !important; }
+  body[data-page-size="a3-landscape"] .week-row { height: var(--print-row-height, 41mm) !important; min-height: var(--print-row-height, 41mm) !important; max-height: var(--print-row-height, 41mm) !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+  body[data-page-size="a3-landscape"] .td-week-number,
+  body[data-page-size="a3-landscape"] .week-row.month-boundary-row .td-week-number {
+    width: 38mm !important;
+    height: var(--print-row-height, 41mm) !important;
+    max-height: var(--print-row-height, 41mm) !important;
+    border: 2.5pt solid #0f172a !important;
+  }
+  body[data-page-size="a3-landscape"] .week-num-val { font-size: var(--print-week-num-size, 84pt) !important; }
+
+  /* Adaptacions d'amplada de setmana per a A3 */
+  body[data-page-size="a3-landscape"].week-col-reduced col.col-week,
+  body[data-page-size="a3-landscape"] .calendar-grid.week-col-reduced col.col-week {
+    width: 20mm !important;
+  }
+  body[data-page-size="a3-landscape"].week-col-reduced .calendar-grid thead th.th-week,
+  body[data-page-size="a3-landscape"] .calendar-grid.week-col-reduced thead th.th-week {
+    width: 20mm !important;
+    font-size: 9.5pt !important;
+  }
+  body[data-page-size="a3-landscape"].week-col-reduced .td-week-number,
+  body[data-page-size="a3-landscape"] .calendar-grid.week-col-reduced .td-week-number {
+    width: 20mm !important;
+    border: 2pt solid #0f172a !important;
+  }
+  body[data-page-size="a3-landscape"].week-col-reduced .week-num-val,
+  body[data-page-size="a3-landscape"] .calendar-grid.week-col-reduced .week-num-val {
+    font-size: calc(var(--print-week-num-size, 84pt) * 0.55) !important;
+  }
+
+  body[data-page-size="a3-landscape"].week-col-extra-reduced col.col-week,
+  body[data-page-size="a3-landscape"] .calendar-grid.week-col-extra-reduced col.col-week {
+    width: 11.5mm !important;
+  }
+  body[data-page-size="a3-landscape"].week-col-extra-reduced .calendar-grid thead th.th-week,
+  body[data-page-size="a3-landscape"] .calendar-grid.week-col-extra-reduced thead th.th-week {
+    width: 11.5mm !important;
+    font-size: 7.5pt !important;
+    padding: 1mm 0.5mm !important;
+  }
+  body[data-page-size="a3-landscape"].week-col-extra-reduced .td-week-number,
+  body[data-page-size="a3-landscape"] .calendar-grid.week-col-extra-reduced .td-week-number {
+    width: 11.5mm !important;
+    border: 1.5pt solid #0f172a !important;
+  }
+  body[data-page-size="a3-landscape"].week-col-extra-reduced .week-num-val,
+  body[data-page-size="a3-landscape"] .calendar-grid.week-col-extra-reduced .week-num-val {
+    font-size: calc(var(--print-week-num-size, 84pt) * 0.30) !important;
+  }
+  body[data-page-size="a3-landscape"] .td-day { height: var(--print-row-height, 41mm) !important; max-height: var(--print-row-height, 41mm) !important; }
+  body[data-page-size="a3-landscape"] .day-cell-inner { min-height: var(--print-row-height, 41mm) !important; max-height: var(--print-row-height, 41mm) !important; padding: 1mm 1.5mm !important; }
+  body[data-page-size="a3-landscape"] .day-number-giant { font-size: var(--print-day-num-size, 72pt) !important; }
+  body[data-page-size="a3-landscape"] .td-day.td-weekend .day-number-giant { font-size: var(--print-weekend-num-size, 30pt) !important; }
+  body[data-page-size="a3-landscape"].equal-weekends .td-day.td-weekend .day-number-giant,
+  body[data-page-size="a3-landscape"] .calendar-grid.equal-weekends .td-day.td-weekend .day-number-giant { font-size: var(--print-day-num-size, 72pt) !important; }
+  body[data-page-size="a3-landscape"].equal-weekends .calendar-grid thead th.th-weekend,
+  body[data-page-size="a3-landscape"] .calendar-grid.equal-weekends thead th.th-weekend { font-size: 11pt !important; }
+  body[data-page-size="a3-landscape"].equal-weekends .td-day.td-weekend .day-cell-inner,
+  body[data-page-size="a3-landscape"] .calendar-grid.equal-weekends .td-day.td-weekend .day-cell-inner { padding: 1mm 1.5mm !important; }
+  body[data-page-size="a3-landscape"] .dynacast-logo { height: 10mm !important; }
+  body[data-page-size="a3-landscape"] .dynacast-custom-logo { max-height: 11mm !important; max-width: 65mm !important; }
+  body[data-page-size="a3-landscape"] .dynacast-header-title h2 { font-size: 17pt !important; }
+  body[data-page-size="a3-landscape"] .dynacast-header-divider { height: 9mm !important; }
+  body[data-page-size="a3-landscape"] .assembly-overlap-footer { font-size: 8.5pt !important; padding: 2.5mm 0 0 0 !important; }
+  body[data-page-size="a3-landscape"] .vacation-bubble { min-width: 6.5mm !important; height: 6.5mm !important; font-size: 8pt !important; border-radius: 3.5mm !important; }
+  body[data-page-size="a3-landscape"] .event-title-mini, 
+  body[data-page-size="a3-landscape"] .day-note-mini { font-size: 8pt !important; }
+  body[data-page-size="a3-landscape"] .event-mini-badge { font-size: 8pt !important; }
+  body[data-page-size="a3-landscape"] .month-start-badge,
+  body[data-page-size="a3-landscape"] .new-year-badge { font-size: 8.5pt !important; padding: 1mm 2mm !important; }
+
+  /* Reglas CSS fijas por número de semanas para garantizar ajuste perfecto en cualquier cliente */
+  body[data-weeks-per-page="8"] .week-row { height: 21.2mm !important; min-height: 21.2mm !important; max-height: 21.2mm !important; }
+  body[data-weeks-per-page="8"] .td-week-number { height: 21.2mm !important; max-height: 21.2mm !important; }
+  body[data-weeks-per-page="8"] .td-day { height: 21.2mm !important; max-height: 21.2mm !important; }
+  body[data-weeks-per-page="8"] .day-cell-inner { min-height: 21.2mm !important; max-height: 21.2mm !important; }
+  body[data-weeks-per-page="8"] .day-number-giant { font-size: 33pt !important; }
+  body[data-weeks-per-page="8"] .td-day.td-weekend .day-number-giant { font-size: 16pt !important; }
+  body[data-weeks-per-page="8"] .week-num-val { font-size: 44pt !important; }
+  body[data-weeks-per-page="8"] .spine-letter { font-size: 17pt !important; }
+
+  body[data-weeks-per-page="12"] .week-row { height: 14.1mm !important; min-height: 14.1mm !important; max-height: 14.1mm !important; }
+  body[data-weeks-per-page="12"] .td-week-number { height: 14.1mm !important; max-height: 14.1mm !important; }
+  body[data-weeks-per-page="12"] .td-day { height: 14.1mm !important; max-height: 14.1mm !important; }
+  body[data-weeks-per-page="12"] .day-cell-inner { min-height: 14.1mm !important; max-height: 14.1mm !important; }
+  body[data-weeks-per-page="12"] .day-number-giant { font-size: 22pt !important; }
+  body[data-weeks-per-page="12"] .td-day.td-weekend .day-number-giant { font-size: 11pt !important; }
+  body[data-weeks-per-page="12"] .week-num-val { font-size: 28pt !important; }
+  body[data-weeks-per-page="12"] .spine-letter { font-size: 12pt !important; }
+
+  body[data-weeks-per-page="4"] .week-row { height: 42.5mm !important; min-height: 42.5mm !important; max-height: 42.5mm !important; }
+  body[data-weeks-per-page="4"] .td-week-number { height: 42.5mm !important; max-height: 42.5mm !important; }
+  body[data-weeks-per-page="4"] .td-day { height: 42.5mm !important; max-height: 42.5mm !important; }
+  body[data-weeks-per-page="4"] .day-cell-inner { min-height: 42.5mm !important; max-height: 42.5mm !important; }
+  body[data-weeks-per-page="4"] .day-number-giant { font-size: 54pt !important; }
+  body[data-weeks-per-page="4"] .week-num-val { font-size: 68pt !important; }
+
+  /* Adaptaciones específicas para A3 según semanas por hoja */
+  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .week-row { height: 30.8mm !important; min-height: 30.8mm !important; max-height: 30.8mm !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .td-week-number { height: 30.8mm !important; max-height: 30.8mm !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .td-day { height: 30.8mm !important; max-height: 30.8mm !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .day-cell-inner { min-height: 30.8mm !important; max-height: 30.8mm !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .day-number-giant { font-size: 54pt !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .td-day.td-weekend .day-number-giant { font-size: 24pt !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .week-num-val { font-size: 66pt !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .spine-letter { font-size: 26pt !important; }
+
+  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .week-row { height: 20.5mm !important; min-height: 20.5mm !important; max-height: 20.5mm !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .td-week-number { height: 20.5mm !important; max-height: 20.5mm !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .td-day { height: 20.5mm !important; max-height: 20.5mm !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .day-cell-inner { min-height: 20.5mm !important; max-height: 20.5mm !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .day-number-giant { font-size: 36pt !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .td-day.td-weekend .day-number-giant { font-size: 16pt !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .week-num-val { font-size: 44pt !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .spine-letter { font-size: 17pt !important; }
+}
+
+/* Page Size Directives (Gestionadas dinámicamente según la selección del usuario) */
+@page {
+  margin: 0;
+}
+
+body[data-page-size="a4-landscape"] {
+  --page-width: 297mm;
+  --page-height: 210mm;
+}
+
+body[data-page-size="a4-portrait"] {
+  --page-width: 210mm;
+  --page-height: 297mm;
+}
+
+body[data-page-size="a3-landscape"] {
+  --page-width: 420mm;
+  --page-height: 297mm;
+}
+
+body[data-page-size="a3-portrait"] {
+  --page-width: 297mm;
+  --page-height: 420mm;
+}
+
+/* Screen representation of sheets */
+.calendar-container.pages-view .calendar-page {
+  width: var(--page-width, 297mm);
+  min-height: var(--page-height, 210mm);
+  max-width: var(--page-width, 297mm);
+  padding: 10mm 10mm 6mm 10mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-container.continuous-view .calendar-page {
+  width: 280mm;
+  max-width: 100%;
+  margin-bottom: 2px;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.calendar-container.continuous-view {
+  background-color: #ffffff;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.calendar-container.continuous-view .page-top-header,
+.calendar-container.continuous-view .assembly-overlap-footer {
+  display: none;
+}
+
+.calendar-container.continuous-view .continuous-main-header {
+  display: flex;
+  padding: 14px 18px;
+  background-color: #ffffff;
+  border-bottom: 2px solid #0f172a;
+  justify-content: space-between;
+  align-items: flex-end;
+}

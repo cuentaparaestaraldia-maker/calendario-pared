@@ -1,0 +1,2171 @@
+/* ==========================================================================
+   WallPlan - Calendario Continuo de Pared (Screen & Base Styles)
+   Optimizado para visibilidad desde lejos, números gigantes y ensamblaje de pared
+   ========================================================================== */
+
+:root {
+  --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* App Interface Colors */
+  --bg-app: #0f172a;
+  --bg-sidebar: #1e293b;
+  --bg-card: #293548;
+  --border-color: #334155;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-primary: #3b82f6;
+  --accent-hover: #2563eb;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+
+  /* Paper / Canvas Colors */
+  --paper-bg: #ffffff;
+  --paper-border: #cbd5e1;
+  --paper-grid: #e2e8f0;
+  --paper-text: #0f172a;
+  --paper-text-muted: #64748b;
+
+  /* Línea divisoria de mes con efecto rotulador cian (7pt / ~9px) */
+  --month-boundary-color: #06b6d4;
+
+  /* Month Alternation Themes (Defaults: Senyera Catalana - Groc i Vermell) */
+  --month-a-bg: #fef9c3;
+  --month-a-accent: #ca8a04;
+  --month-a-tag-bg: #fef08a;
+  --month-a-tag-text: #713f12;
+  --month-a-badge-bg: #eab308;
+  --month-a-badge-text: #ffffff;
+
+  --month-b-bg: #fee2e2;
+  --month-b-accent: #dc2626;
+  --month-b-tag-bg: #fecaca;
+  --month-b-tag-text: #991b1b;
+  --month-b-badge-bg: #dc2626;
+  --month-b-badge-text: #ffffff;
+
+  /* Special Day Highlights */
+  --holiday-bg: #fca5a5;
+  --holiday-num-color: #991b1b;
+  --holiday-accent: #ef4444;
+
+  --closure-bg: #fed7aa;
+  --closure-num-color: #9a3412;
+  --closure-accent: #f97316;
+
+  --wednesday-tint: rgba(59, 130, 246, 0.08);
+  --wednesday-border: rgba(37, 99, 235, 0.35);
+
+  --weekend-bg: #f1f5f9;
+  --weekend-num-color: #334155;
+
+  --zoom-scale: 1;
+}
+
+/* Palette Overrides */
+body.theme-senyera {
+  --month-a-bg: #fef9c3;
+  --month-a-accent: #ca8a04;
+  --month-a-tag-bg: #fef08a;
+  --month-a-tag-text: #713f12;
+  --month-a-badge-bg: #eab308;
+  --month-a-badge-text: #ffffff;
+
+  --month-b-bg: #fee2e2;
+  --month-b-accent: #dc2626;
+  --month-b-tag-bg: #fecaca;
+  --month-b-tag-text: #991b1b;
+  --month-b-badge-bg: #dc2626;
+  --month-b-badge-text: #ffffff;
+}
+
+/* Tema Eco / Ahorro de Tinta (Fondo blanco en días, fines de semana y meses; fuente negra en meses; festivos/cierres con color) */
+body.theme-eco-white {
+  --month-boundary-color: #1e40af; /* Blau marí/cobalt intens d'alt contrast per delimitar clarament els mesos */
+  --month-a-bg: #ffffff;
+  --month-a-accent: #1e40af;
+  --month-a-tag-bg: #ffffff;
+  --month-a-tag-text: #0f172a;
+  --month-a-badge-bg: #ffffff;
+  --month-a-badge-text: #0f172a;
+
+  --month-b-bg: #ffffff;
+  --month-b-accent: #1e40af;
+  --month-b-tag-bg: #ffffff;
+  --month-b-tag-text: #0f172a;
+  --month-b-badge-bg: #ffffff;
+  --month-b-badge-text: #0f172a;
+
+  --weekend-bg: #ffffff;
+  --weekend-num-color: #0f172a;
+  --wednesday-tint: transparent;
+  --wednesday-border: #cbd5e1;
+}
+
+body.theme-eco-white .td-day:not(.is-holiday):not(.is-closure) {
+  background-color: #ffffff !important;
+}
+
+body.theme-eco-white .td-month-spine,
+body.theme-eco-white .td-month-spine.month-odd,
+body.theme-eco-white .td-month-spine.month-even,
+body.theme-eco-white .td-month-spine.month-transition,
+body.theme-eco-white .td-month-spine.month-transition.month-even-to-month-odd,
+body.theme-eco-white .td-month-spine.month-transition.month-odd-to-month-even {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+body.theme-eco-white .spine-letter {
+  color: #0f172a !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+
+body.theme-eco-white .td-day.td-weekend .day-number-giant {
+  color: #0f172a !important;
+}
+
+/* Tema Fons Blanc + Mes Bicolor (Días blancos, columna de mes con fondo clarito alternante que coincide con el triángulo y tipografía ultra negrita) */
+body.theme-white-duo {
+  --month-boundary-color: #06b6d4; /* Cian rotulador */
+  --month-a-bg: #ffffff;
+  --month-a-accent: #1e3a8a; /* Blau marí profund */
+  --month-a-tag-bg: #eff6ff;
+  --month-a-tag-text: #1e3a8a;
+  --month-a-badge-bg: #e0f2fe; /* Blau cel clarit per a fons de mes i triangle */
+  --month-a-badge-text: #1e3a8a;
+
+  --month-b-bg: #ffffff;
+  --month-b-accent: #b91c1c; /* Vermell Dynacast intens */
+  --month-b-tag-bg: #fef2f2;
+  --month-b-tag-text: #b91c1c;
+  --month-b-badge-bg: #fee2e2; /* Rosa/coral clarit per a fons de mes i triangle */
+  --month-b-badge-text: #991b1b;
+
+  --weekend-bg: #ffffff;
+  --weekend-num-color: #0f172a;
+  --wednesday-tint: transparent;
+  --wednesday-border: #cbd5e1;
+}
+
+body.theme-white-duo .td-day:not(.is-holiday):not(.is-closure) {
+  background-color: #ffffff !important;
+}
+
+body.theme-white-duo .td-month-spine:not(.month-transition).month-odd {
+  background: #e0f2fe !important;
+  background-color: #e0f2fe !important;
+}
+
+body.theme-white-duo .td-month-spine:not(.month-transition).month-even {
+  background: #fee2e2 !important;
+  background-color: #fee2e2 !important;
+}
+
+body.theme-white-duo .td-month-spine.month-odd .spine-letter {
+  color: #1e3a8a !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  font-weight: 900 !important;
+}
+
+body.theme-white-duo .td-month-spine.month-even .spine-letter {
+  color: #991b1b !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  font-weight: 900 !important;
+}
+
+body.theme-white-duo .month-diagonal-svg .poly-prev.month-odd {
+  fill: #e0f2fe !important;
+}
+
+body.theme-white-duo .month-diagonal-svg .poly-prev.month-even {
+  fill: #fee2e2 !important;
+}
+
+body.theme-white-duo .month-diagonal-svg .poly-next.month-odd {
+  fill: #e0f2fe !important;
+}
+
+body.theme-white-duo .month-diagonal-svg .poly-next.month-even {
+  fill: #fee2e2 !important;
+}
+
+body.theme-white-duo .td-day.td-weekend .day-number-giant {
+  color: #0f172a !important;
+}
+
+body.theme-slate-blue {
+  --month-a-bg: #ffffff;
+  --month-a-accent: #4f46e5;
+  --month-a-tag-bg: #eef2ff;
+  --month-a-tag-text: #3730a3;
+  --month-a-badge-bg: #4f46e5;
+  --month-a-badge-text: #ffffff;
+
+  --month-b-bg: #f0f9ff;
+  --month-b-accent: #0284c7;
+  --month-b-tag-bg: #e0f2fe;
+  --month-b-tag-text: #0369a1;
+  --month-b-badge-bg: #0284c7;
+  --month-b-badge-text: #ffffff;
+}
+
+body.theme-emerald-teal {
+  --month-a-bg: #ffffff;
+  --month-a-accent: #059669;
+  --month-a-tag-bg: #ecfdf5;
+  --month-a-tag-text: #065f46;
+  --month-a-badge-bg: #059669;
+  --month-a-badge-text: #ffffff;
+
+  --month-b-bg: #f0fdfa;
+  --month-b-accent: #0d9488;
+  --month-b-tag-bg: #ccfbf1;
+  --month-b-tag-text: #115e59;
+  --month-b-badge-bg: #0d9488;
+  --month-b-badge-text: #ffffff;
+}
+
+body.theme-warm-sand {
+  --month-a-bg: #ffffff;
+  --month-a-accent: #d97706;
+  --month-a-tag-bg: #fffbeb;
+  --month-a-tag-text: #92400e;
+  --month-a-badge-bg: #d97706;
+  --month-a-badge-text: #ffffff;
+
+  --month-b-bg: #fff7ed;
+  --month-b-accent: #ea580c;
+  --month-b-tag-bg: #ffedd5;
+  --month-b-tag-text: #9a3412;
+  --month-b-badge-bg: #ea580c;
+  --month-b-badge-text: #ffffff;
+}
+
+body.theme-mono-ink {
+  --month-a-bg: #ffffff;
+  --month-a-accent: #111827;
+  --month-a-tag-bg: #f3f4f6;
+  --month-a-tag-text: #111827;
+  --month-a-badge-bg: #111827;
+  --month-a-badge-text: #ffffff;
+
+  --month-b-bg: #f9fafb;
+  --month-b-accent: #4b5563;
+  --month-b-tag-bg: #e5e7eb;
+  --month-b-tag-text: #1f2937;
+  --month-b-badge-bg: #4b5563;
+  --month-b-badge-text: #ffffff;
+}
+
+body.theme-nordic-frost {
+  --month-a-bg: #ffffff;
+  --month-a-accent: #7c3aed;
+  --month-a-tag-bg: #f5f3ff;
+  --month-a-tag-text: #5b21b6;
+  --month-a-badge-bg: #7c3aed;
+  --month-a-badge-text: #ffffff;
+
+  --month-b-bg: #fdf2f8;
+  --month-b-accent: #db2777;
+  --month-b-tag-bg: #fce7f3;
+  --month-b-tag-text: #9d174d;
+  --month-b-badge-bg: #db2777;
+  --month-b-badge-text: #ffffff;
+}
+
+/* Base Reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-main);
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* App Header */
+.app-header {
+  height: 64px;
+  background-color: #111827;
+  border-bottom: 1px solid #1f2937;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 50;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.app-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.app-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.view-toggle {
+  display: flex;
+  background-color: #1f2937;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid #374151;
+}
+
+.toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: transparent;
+  color: #9ca3af;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.toggle-btn:hover {
+  color: #ffffff;
+}
+
+.toggle-btn.active {
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+}
+
+/* General Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: none;
+  outline: none;
+}
+
+.btn-primary {
+  background-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.btn-primary:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background-color: #374151;
+  color: #f3f4f6;
+  border: 1px solid #4b5563;
+}
+
+.btn-secondary:hover {
+  background-color: #4b5563;
+  color: #ffffff;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.btn-danger-outline:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border-radius: 6px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-icon {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #374151;
+  color: #fff;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.btn-icon:hover {
+  background-color: #4b5563;
+}
+
+.btn-link-danger {
+  background: none;
+  border: none;
+  color: #f87171;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.btn-file {
+  position: relative;
+  overflow: hidden;
+}
+
+/* App Layout Grid */
+.app-layout {
+  display: flex;
+  height: calc(100vh - 64px);
+}
+
+/* Sidebar */
+.app-sidebar {
+  width: 380px;
+  min-width: 380px;
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25);
+  z-index: 20;
+}
+
+.sidebar-tabs {
+  display: flex;
+  background-color: #111827;
+  border-bottom: 1px solid #374151;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px 6px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #9ca3af;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.tab-btn:hover {
+  color: #ffffff;
+}
+
+.tab-btn.active {
+  color: var(--accent-primary);
+  border-bottom-color: var(--accent-primary);
+  background-color: rgba(59, 130, 246, 0.08);
+}
+
+.tab-pane {
+  display: none;
+  padding: 20px;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+/* Form Controls in Sidebar */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group.col {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.form-group.col-2 {
+  flex: 2;
+  margin-bottom: 0;
+}
+
+.form-group.col-auto {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-control {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.form-control:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+.color-picker {
+  width: 42px;
+  height: 38px;
+  padding: 2px;
+  border-radius: 8px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  cursor: pointer;
+}
+
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 5px 10px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chip:hover {
+  background-color: #1e293b;
+  color: #ffffff;
+}
+
+.chip.active {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.divider {
+  height: 1px;
+  background-color: #334155;
+  margin: 20px 0;
+}
+
+.section-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sub-section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+}
+
+.card-box {
+  background-color: var(--bg-card);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.box-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  accent-color: var(--accent-primary);
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+/* Theme Picker */
+.theme-picker {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.theme-option:hover {
+  border-color: #64748b;
+}
+
+.theme-option.active {
+  border-color: var(--accent-primary);
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.theme-preview {
+  width: 36px;
+  height: 18px;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Members & Events Lists */
+.members-list, .events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.member-item, .event-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #0f172a;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  font-size: 0.82rem;
+}
+
+.member-info, .event-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.member-color-inline {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #475569;
+  border-radius: 50%;
+  cursor: pointer;
+  background: transparent;
+}
+
+.member-color-inline::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.member-color-inline::-webkit-color-swatch {
+  border: none;
+  border-radius: 50%;
+}
+
+.member-name-text {
+  font-weight: 700;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.member-days-badge {
+  font-size: 0.7rem;
+  background-color: #1e293b;
+  color: #94a3b8;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid #334155;
+}
+
+.member-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.item-delete-btn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.item-delete-btn:hover {
+  color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+/* Vacation Summary List in Sidebar */
+.vacations-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.member-vacation-card {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+
+.member-vacation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.vacation-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.vacation-date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+}
+
+.vacation-date-chip .chip-del-btn {
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.vacation-date-chip .chip-del-btn:hover {
+  color: #ef4444;
+}
+
+/* Workspace Canvas Viewport */
+.app-workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #0b0f19;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+}
+
+.workspace-toolbar {
+  height: 48px;
+  background-color: #111827;
+  border-bottom: 1px solid #1f2937;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 0.82rem;
+  z-index: 10;
+}
+
+.toolbar-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge-status {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.info-tag {
+  background-color: #1f2937;
+  border: 1px solid #374151;
+  color: #9ca3af;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+}
+
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+}
+
+.calendar-viewport {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 0;
+  height: 100%;
+  background: radial-gradient(circle, #1e293b 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.calendar-container {
+  transform-origin: top center;
+  transition: transform 0.1s ease-out;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  margin-bottom: 40px;
+}
+
+/* ==========================================================================
+   CALENDAR CORE COMPONENTS (Continuous & Page Styles)
+   ========================================================================== */
+
+.calendar-page {
+  background-color: var(--paper-bg);
+  color: var(--paper-text);
+  border-radius: 4px;
+  margin-bottom: 40px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  position: relative;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+/* Dynacast Brand Header Strip */
+.continuous-main-header,
+.page-top-header {
+  padding: 10px 18px 8px 18px;
+  border-bottom: 2.5px solid #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+}
+
+.dynacast-header-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dynacast-logo-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.dynacast-logo {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+.dynacast-header-divider {
+  width: 2px;
+  height: 24px;
+  background-color: #0f172a;
+  border-radius: 1px;
+}
+
+.dynacast-custom-logo {
+  max-height: 32px;
+  max-width: 220px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Logo Upload Component */
+.logo-upload-zone {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-preview-box {
+  background-color: #0f172a;
+  border: 1px dashed #334155;
+  border-radius: 8px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+/* Main Calendar Table / Grid */
+.calendar-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--font-main);
+}
+
+/* Colgroup column distribution: Workdays haircut, Weekends -15%, Week 50% wider protagonist, Month spine +42% */
+col.col-week { width: 118px; }
+col.col-workday { width: 14.4%; }
+col.col-weekend { width: 5.8%; }
+col.col-month-right { width: 68px; }
+
+/* Modalitat Fins de Setmana Iguals (Tots els 7 dies d'amplada idèntica per a ús domèstic) */
+body.equal-weekends col.col-workday,
+body.equal-weekends col.col-weekend,
+.calendar-grid.equal-weekends col.col-workday,
+.calendar-grid.equal-weekends col.col-weekend {
+  width: 11.94% !important;
+}
+
+body.equal-weekends .calendar-grid thead th.th-weekend,
+.calendar-grid.equal-weekends thead th.th-weekend {
+  font-size: 0.8rem;
+  background-color: #1e293b;
+  color: #ffffff;
+}
+
+/* Modalitats d'Amplada de la Columna Número de Setmana */
+/* 1. Reduïda (Estalvi d'espai, ~50% d'amplada) */
+body.week-col-reduced col.col-week,
+.calendar-grid.week-col-reduced col.col-week {
+  width: 62px !important;
+}
+body.week-col-reduced .calendar-grid thead th.th-week,
+.calendar-grid.week-col-reduced thead th.th-week {
+  width: 62px !important;
+  font-size: 0.72rem !important;
+}
+body.week-col-reduced .td-week-number,
+.calendar-grid.week-col-reduced .td-week-number {
+  width: 62px !important;
+  border: 2px solid #0f172a !important;
+}
+body.week-col-reduced .td-week-number .week-num-val,
+.calendar-grid.week-col-reduced .td-week-number .week-num-val {
+  font-size: calc(2.7rem * var(--font-scale, 1)) !important;
+  letter-spacing: -0.04em !important;
+}
+body.week-col-reduced:not(.equal-weekends) col.col-workday,
+.calendar-grid.week-col-reduced:not(.equal-weekends) col.col-workday {
+  width: 15.15% !important;
+}
+body.week-col-reduced:not(.equal-weekends) col.col-weekend,
+.calendar-grid.week-col-reduced:not(.equal-weekends) col.col-weekend {
+  width: 6.1% !important;
+}
+body.week-col-reduced.equal-weekends col.col-workday,
+body.week-col-reduced.equal-weekends col.col-weekend,
+.calendar-grid.week-col-reduced.equal-weekends col.col-workday,
+.calendar-grid.week-col-reduced.equal-weekends col.col-weekend {
+  width: 12.57% !important;
+}
+
+/* 2. Més Reduïda (Mínima amplada, ultra compacta) */
+body.week-col-extra-reduced col.col-week,
+.calendar-grid.week-col-extra-reduced col.col-week {
+  width: 34px !important;
+}
+body.week-col-extra-reduced .calendar-grid thead th.th-week,
+.calendar-grid.week-col-extra-reduced thead th.th-week {
+  width: 34px !important;
+  font-size: 0.65rem !important;
+  padding: 4px 1px !important;
+}
+body.week-col-extra-reduced .td-week-number,
+.calendar-grid.week-col-extra-reduced .td-week-number {
+  width: 34px !important;
+  border: 1.5px solid #0f172a !important;
+}
+body.week-col-extra-reduced .td-week-number .week-num-val,
+.calendar-grid.week-col-extra-reduced .td-week-number .week-num-val {
+  font-size: calc(1.4rem * var(--font-scale, 1)) !important;
+  letter-spacing: -0.02em !important;
+}
+body.week-col-extra-reduced:not(.equal-weekends) col.col-workday,
+.calendar-grid.week-col-extra-reduced:not(.equal-weekends) col.col-workday {
+  width: 15.65% !important;
+}
+body.week-col-extra-reduced:not(.equal-weekends) col.col-weekend,
+.calendar-grid.week-col-extra-reduced:not(.equal-weekends) col.col-weekend {
+  width: 6.3% !important;
+}
+body.week-col-extra-reduced.equal-weekends col.col-workday,
+body.week-col-extra-reduced.equal-weekends col.col-weekend,
+.calendar-grid.week-col-extra-reduced.equal-weekends col.col-workday,
+.calendar-grid.week-col-extra-reduced.equal-weekends col.col-weekend {
+  width: 12.98% !important;
+}
+
+/* 3. Sense Columna de Setmana (Oculta al 100%) */
+body.week-col-hidden col.col-week,
+.calendar-grid.week-col-hidden col.col-week,
+body.week-col-hidden thead th.th-week,
+.calendar-grid.week-col-hidden thead th.th-week,
+body.week-col-hidden .td-week-number,
+.calendar-grid.week-col-hidden .td-week-number {
+  display: none !important;
+  width: 0 !important;
+  border: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.week-col-hidden:not(.equal-weekends) col.col-workday,
+.calendar-grid.week-col-hidden:not(.equal-weekends) col.col-workday {
+  width: 16.2% !important;
+}
+body.week-col-hidden:not(.equal-weekends) col.col-weekend,
+.calendar-grid.week-col-hidden:not(.equal-weekends) col.col-weekend {
+  width: 6.5% !important;
+}
+body.week-col-hidden.equal-weekends col.col-workday,
+body.week-col-hidden.equal-weekends col.col-weekend,
+.calendar-grid.week-col-hidden.equal-weekends col.col-workday,
+.calendar-grid.week-col-hidden.equal-weekends col.col-weekend {
+  width: 13.43% !important;
+}
+body.week-col-hidden.equal-weekends.no-month-spine col.col-workday,
+body.week-col-hidden.equal-weekends.no-month-spine col.col-weekend,
+.calendar-grid.week-col-hidden.equal-weekends.no-month-spine col.col-workday,
+.calendar-grid.week-col-hidden.equal-weekends.no-month-spine col.col-weekend {
+  width: 14.28% !important;
+}
+
+/* Table Header Row */
+.calendar-grid thead th {
+  background-color: #0f172a;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 7px 4px;
+  text-align: center;
+  border: 1px solid #0f172a;
+}
+
+.calendar-grid thead th.th-week {
+  width: 118px;
+  background-color: #1e293b;
+  border-right: 2.5px solid #0f172a;
+  color: #fca5a5;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.calendar-grid thead th.th-wednesday {
+  background-color: #1e3a8a;
+  color: #93c5fd;
+  border-left: 2px solid #3b82f6;
+  border-right: 2px solid #3b82f6;
+}
+
+.calendar-grid thead th.th-weekend {
+  background-color: #334155;
+  color: #94a3b8;
+  font-size: 0.72rem;
+}
+
+.calendar-grid thead th.th-month-right {
+  width: 68px;
+  background-color: #1e293b;
+  border-left: 2.5px solid #0f172a;
+  font-size: 0.82rem;
+  font-weight: 900;
+  padding: 4px 1px;
+}
+
+/* Month Spine Right Column (Cuadrante del nombre del mes con el mismo grosor de Peso 10 en toda su circunferencia) */
+.td-month-spine {
+  width: 68px;
+  min-width: 68px;
+  border: 5px solid var(--month-boundary-color, #0f172a) !important;
+  text-align: center;
+  vertical-align: middle;
+  padding: 0 !important;
+  user-select: none;
+  background-color: var(--month-a-badge-bg);
+  color: var(--month-a-badge-text);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.08);
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+}
+
+.td-month-spine.month-even {
+  background-color: var(--month-b-badge-bg);
+  color: var(--month-b-badge-text);
+}
+
+.td-month-spine.split-top {
+  border-top: 1.5px dashed #94a3b8 !important;
+}
+
+.td-month-spine.split-bottom {
+  border-bottom: 1.5px dashed #94a3b8 !important;
+}
+
+/* Cuadrante Diagonal de Transición (Semana compartida entre dos meses) */
+.td-month-spine.month-transition {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  position: relative !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: 5px solid var(--month-boundary-color, #06b6d4) !important;
+  border-right: 5px solid var(--month-boundary-color, #06b6d4) !important;
+}
+
+.td-month-spine.no-border-top {
+  border-top: none !important;
+}
+
+.td-month-spine.no-border-bottom {
+  border-bottom: none !important;
+}
+
+.td-month-spine.month-boundary-top {
+  border-top: 9px solid var(--month-boundary-color, #06b6d4) !important;
+}
+
+.td-month-spine.month-boundary-bottom {
+  border-bottom: 9px solid var(--month-boundary-color, #06b6d4) !important;
+}
+
+.month-transition-viewport {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+.month-diagonal-svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+
+.month-diagonal-svg .poly-prev.month-odd {
+  fill: var(--month-a-badge-bg, #eab308);
+}
+
+.month-diagonal-svg .poly-prev.month-even {
+  fill: var(--month-b-badge-bg, #dc2626);
+}
+
+.month-diagonal-svg .poly-next.month-odd {
+  fill: var(--month-a-badge-bg, #eab308);
+}
+
+.month-diagonal-svg .poly-next.month-even {
+  fill: var(--month-b-badge-bg, #dc2626);
+}
+
+.month-diagonal-svg .line-diagonal {
+  stroke: var(--month-boundary-color, #06b6d4);
+  stroke-width: 9;
+  vector-effect: non-scaling-stroke;
+}
+
+.month-spine-viewport {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+}
+
+.month-spine-continuous-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 6px 0;
+  box-sizing: border-box;
+}
+
+.spine-letter {
+  font-family: var(--font-main);
+  font-size: 2.55rem;
+  font-weight: 900;
+  line-height: 0.95;
+  color: #ffffff;
+  -webkit-text-stroke: 9px #0f172a;
+  paint-order: stroke fill;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.95), 0 4px 8px rgba(0, 0, 0, 0.8);
+  display: block;
+}
+
+/* Week Row */
+.week-row {
+  height: 110px;
+  min-height: 110px;
+  max-height: 110px;
+}
+
+.week-row.year-boundary-row td {
+  border-top: 1px solid var(--paper-border);
+}
+
+/* Week Number Column (Recuadro completo del mismo grosor que la divisoria vertical: 2.5px sólido) */
+.td-week-number {
+  width: 118px;
+  height: 110px;
+  max-height: 110px;
+  box-sizing: border-box;
+  background-color: transparent;
+  border: 2.5px solid #0f172a !important;
+  text-align: center;
+  vertical-align: middle;
+  padding: 0;
+  position: relative;
+}
+
+.td-week-number .week-num-val {
+  font-family: var(--font-mono);
+  font-size: calc(5.0rem * var(--font-scale, 1));
+  font-weight: 900;
+  line-height: 1;
+  color: #1e3a8a;
+  letter-spacing: -0.07em;
+  display: inline-block;
+}
+
+/* Day Cells - Cuadrantes entre semana (Grosor duplicado a 2px) */
+.td-day {
+  border: 2px solid #cbd5e1;
+  vertical-align: top;
+  padding: 0;
+  height: 110px;
+  max-height: 110px;
+  box-sizing: border-box;
+  position: relative;
+  transition: background-color 0.1s ease;
+  cursor: pointer;
+  background-color: var(--month-a-bg);
+}
+
+.td-day:hover {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+  z-index: 5;
+}
+
+.day-cell-inner {
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 4px;
+  box-sizing: border-box;
+}
+
+/* Month Alternation Coloring */
+.td-day.month-odd {
+  background-color: var(--month-a-bg);
+}
+
+.td-day.month-even {
+  background-color: var(--month-b-bg);
+}
+
+/* Month Transition Boundaries - Línea rotulador 7pt (~9px) en color cian */
+.td-day.month-boundary-left {
+  border-left: 9px solid var(--month-boundary-color, #06b6d4) !important;
+}
+
+.td-day.month-boundary-top {
+  border-top: 9px solid var(--month-boundary-color, #06b6d4) !important;
+}
+
+.td-day.month-boundary-left.month-boundary-top {
+  border-left: 9px solid var(--month-boundary-color, #06b6d4) !important;
+  border-top: 9px solid var(--month-boundary-color, #06b6d4) !important;
+}
+
+/* Year Transition Boundaries (Ribeteado transversal tipo tubo de barbero solo en azul y blanco) */
+.td-day.year-boundary-top::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #1e3a8a 0px,
+    #1e3a8a 8px,
+    #ffffff 8px,
+    #ffffff 16px
+  );
+  border-bottom: 1.5px solid #0f172a;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.td-day.year-boundary-left::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #1e3a8a 0px,
+    #1e3a8a 8px,
+    #ffffff 8px,
+    #ffffff 16px
+  );
+  border-right: 1.5px solid #0f172a;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 1px 0 3px rgba(0, 0, 0, 0.35);
+}
+
+/* New Year Celebratory Badge */
+.new-year-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: linear-gradient(135deg, #1e3a8a, #0f172a);
+  color: #fef08a;
+  border: 1.5px solid #eab308;
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Weekend Column Styling - Cuadrantes de fin de semana (+50% de grosor: 3px) y números en negrita */
+.td-day.td-weekend {
+  background-color: var(--weekend-bg);
+  border: 3px solid #64748b !important;
+}
+
+.td-day.td-weekend.month-boundary-top {
+  border-top: 9px solid var(--month-boundary-color, #06b6d4) !important;
+}
+
+.td-day.td-weekend.month-boundary-left {
+  border-left: 9px solid var(--month-boundary-color, #06b6d4) !important;
+}
+
+.td-day.td-weekend .day-cell-inner {
+  padding: 2px 2px;
+}
+
+.td-day.td-weekend .day-number-giant {
+  font-size: calc(2.2rem * var(--font-scale, 1));
+  font-weight: 900 !important;
+  color: #0f172a !important;
+  opacity: 1 !important;
+}
+
+/* Fines de semana iguales a días laborales (opcionalidad para casa / uso doméstico) */
+body.equal-weekends .td-day.td-weekend .day-number-giant,
+.calendar-grid.equal-weekends .td-day.td-weekend .day-number-giant {
+  font-size: calc(4.2rem * var(--font-scale, 1)) !important;
+}
+
+body.equal-weekends .td-day.td-weekend .day-cell-inner,
+.calendar-grid.equal-weekends .td-day.td-weekend .day-cell-inner {
+  padding: 2px 4px !important;
+}
+
+body.equal-weekends .calendar-grid thead th.th-weekend,
+.calendar-grid.equal-weekends thead th.th-weekend {
+  font-size: 0.85rem !important;
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+/* Day Cell Header (Top tags) */
+.day-cell-header {
+  min-height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Month Ribbon (Day 1 of month) */
+.month-start-badge {
+  display: inline-block;
+  background-color: var(--month-a-badge-bg);
+  color: var(--month-a-badge-text);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 0.65rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.month-even .month-start-badge {
+  background-color: var(--month-b-badge-bg);
+  color: var(--month-b-badge-text);
+}
+
+.event-mini-badge {
+  font-size: 0.58rem;
+  font-weight: 900;
+  padding: 1px 4px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.event-mini-badge.holiday {
+  background-color: #991b1b;
+  color: #ffffff;
+}
+
+.event-mini-badge.closure {
+  background-color: #7c2d12;
+  color: #ffffff;
+}
+
+.event-mini-badge.milestone {
+  background-color: #7c3aed;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   NÚMERO GIGANTE DEL DÍA (MÁXIMA VISIBILIDAD DESDE LEJOS)
+   ========================================================================== */
+
+.day-number-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  line-height: 0.85;
+}
+
+.day-number-giant {
+  font-family: var(--font-mono);
+  font-size: calc(4.2rem * var(--font-scale, 1));
+  font-weight: 900;
+  color: var(--paper-text);
+  letter-spacing: -0.07em;
+  line-height: 0.85;
+  user-select: none;
+}
+
+/* Festivos: Cuadrante completo con color vivo e intenso (fortor) y número en blanco - Prioridad absoluta */
+body.theme-eco-white .td-day.is-holiday,
+.td-day.is-holiday,
+.td-day.is-holiday.is-wednesday,
+.td-day.is-holiday.td-weekend,
+.td-day.month-odd.is-holiday,
+.td-day.month-even.is-holiday,
+.td-day.month-odd.is-wednesday.is-holiday,
+.td-day.month-even.is-wednesday.is-holiday {
+  background-color: #ef4444 !important;
+}
+
+body.theme-eco-white .td-day.is-holiday .day-number-giant,
+.td-day.is-holiday .day-number-giant {
+  color: #ffffff !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Cierres de Empresa: Cuadrante con color naranja intenso (fortor) y número en blanco - Prioridad absoluta */
+body.theme-eco-white .td-day.is-closure,
+.td-day.is-closure,
+.td-day.is-closure.is-wednesday,
+.td-day.is-closure.td-weekend,
+.td-day.month-odd.is-closure,
+.td-day.month-even.is-closure,
+.td-day.month-odd.is-wednesday.is-closure,
+.td-day.month-even.is-wednesday.is-closure {
+  background-color: #f97316 !important;
+}
+
+body.theme-eco-white .td-day.is-closure .day-number-giant,
+.td-day.is-closure .day-number-giant {
+  color: #ffffff !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   ZONA INFERIOR: 2-3 MINI FILAS DE VACACIONES Y NOTAS
+   ========================================================================== */
+
+.day-footer-zone {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 18px;
+}
+
+.day-note-mini, .event-title-mini {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 1px 3px;
+  border-radius: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* Vacation Bubbles Row (Fila horizontal de globitos compactos con iniciales) */
+.vacation-bubbles-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  padding: 1px 0;
+}
+
+.vacation-bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  line-height: 1;
+  user-select: none;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.vacation-bubble:hover {
+  transform: scale(1.15);
+  z-index: 10;
+}
+
+.vacation-bubble.vacation-more-tag {
+  background-color: #475569;
+  font-size: 0.58rem;
+  min-width: 18px;
+  height: 18px;
+}
+
+/* Cutting & Overlap Assembly Guides on Screen/Print */
+.assembly-overlap-footer {
+  margin-top: auto;
+  border-top: 1px dashed #94a3b8;
+  background-color: #f8fafc;
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cut-line-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   MODAL & INTERACTIVE DIALOGS
+   ========================================================================== */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: none !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#calendarFormModal {
+  z-index: 10005;
+}
+
+.modal-overlay.active,
+.modal-overlay.open {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+.btn-close-modal,
+.modal-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.btn-close-modal:hover,
+.modal-close:hover {
+  color: #ffffff;
+}
+
+.modal-card {
+  width: 90%;
+  max-width: 520px;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  padding: 16px 20px;
+  background-color: #0f172a;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.modal-subtitle {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: #ffffff;
+}
+
+.modal-body {
+  padding: 20px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  padding: 14px 20px;
+  background-color: #0f172a;
+  border-top: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.day-status-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.toggle-card {
+  cursor: pointer;
+}
+
+.toggle-card input[type="radio"] {
+  display: none;
+}
+
+.toggle-card .card-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 6px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+
+.toggle-card input[type="radio"]:checked + .card-inner {
+  border-color: var(--accent-primary);
+  background-color: rgba(59, 130, 246, 0.15);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+}
+
+.toggle-card .icon {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+
+.toggle-card .name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.modal-members-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.member-check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.member-check-item input[type="checkbox"] {
+  accent-color: var(--accent-primary);
+}
+
+/* Toast Notifications */
+.toast-notification {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background-color: #1e293b;
+  border: 1px solid var(--accent-primary);
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 200;
+}
+
+.toast-notification.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   WORKSPACE & MULTI-CALENDAR UI STYLES
+   ========================================================================== */
+
+.workspace-switcher-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.workspace-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.workspace-header-select {
+  background: #1e293b;
+  border: 1.5px solid #3b82f6;
+  border-radius: 8px;
+  color: #ffffff;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.15s ease;
+  max-width: 280px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.workspace-header-select:hover,
+.workspace-header-select:focus {
+  border-color: #60a5fa;
+  background: #0f172a;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.45);
+}
+
+.workspace-header-select option {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 6px;
+}
+
+.btn-workspace-manage {
+  background: rgba(30, 58, 138, 0.35);
+  border: 1px solid #475569;
+  border-radius: 8px;
+  color: #cbd5e1;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-workspace-manage:hover {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.workspace-active-pill {
+  background: rgba(30, 58, 138, 0.45);
+  border: 1px solid #3b82f6;
+  border-radius: 20px;
+  color: #f8fafc;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.workspace-active-pill:hover {
+  background: #1e40af;
+  border-color: #60a5fa;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+}
+
+.btn-workspace-quick-add {
+  background: transparent;
+  border: 1px dashed #64748b;
+  border-radius: 20px;
+  color: #94a3b8;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-workspace-quick-add:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  transform: translateY(-1px);
+}
+
+/* Modales de Workspace */
+.modal-card-wide {
+  max-width: 880px;
+  width: 95%;
+  max-height: 88vh;
+}
+
+.modal-card-sm {
+  max-width: 480px;
+  width: 90%;
+}
+
+.workspace-actions-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.workspace-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.workspace-card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: all 0.15s ease;
+  position: relative;
+  cursor: pointer;
+}
+
+.workspace-card:hover {
+  border-color: #3b82f6;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.25);
+}
+
+.workspace-card.is-active {
+  border: 2px solid #3b82f6;
+  background: rgba(30, 58, 138, 0.15);
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.25);
+  cursor: default;
+}
+
+.workspace-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.workspace-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.workspace-card-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  word-break: break-word;
+}
+
+.badge-active-pill {
+  background: #1e40af;
+  color: #93c5fd;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid #3b82f6;
+}
+
+.theme-tag {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.workspace-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.workspace-card-detail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.workspace-card-detail code {
+  background: #1e293b;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+.workspace-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #1e293b;
+}
+
+.btn-primary-soft {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  cursor: default;
+  font-weight: 700;
+}
+
+.template-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.form-help-text {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-top: 5px;
+  display: block;
+}

@@ -1,0 +1,11 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary & test files
+dump.html
+test_*.html
+test_*.py
+*.log
+*.tmp
