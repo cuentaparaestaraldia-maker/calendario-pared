@@ -1304,9 +1304,9 @@ body.week-col-hidden.equal-weekends.no-month-spine col.col-weekend,
 
 .spine-letter {
   font-family: var(--font-main);
-  font-size: 2.55rem;
+  font-size: calc(2.55rem * var(--spine-fit, 1));
   font-weight: 900;
-  line-height: 0.95;
+  line-height: 0.9;
   color: #ffffff;
   -webkit-text-stroke: 9px #0f172a;
   paint-order: stroke fill;

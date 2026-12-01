@@ -443,13 +443,13 @@
   }
 
   .spine-letter {
-    font-size: var(--print-spine-letter-size, 24pt) !important;
+    font-size: calc(var(--print-spine-letter-size, 24pt) * var(--spine-fit, 1)) !important;
     font-weight: 900 !important;
     color: #ffffff !important;
     -webkit-text-stroke: 5.6pt #0f172a !important;
     paint-order: stroke fill !important;
     text-shadow: 0 0 6pt rgba(0, 0, 0, 0.9), 0 2pt 4pt rgba(0, 0, 0, 0.7) !important;
-    line-height: 0.95 !important;
+    line-height: 0.9 !important;
   }
 
   /* Week Row - Altura dinámica proporcional según el número de semanas por hoja */
@@ -901,7 +901,7 @@
   body[data-page-size="a3-landscape"] .calendar-grid thead th.th-month-right { width: 24mm !important; font-size: 11pt !important; }
   body[data-page-size="a3-landscape"] .calendar-grid thead th { font-size: 11pt !important; padding: 2.5mm 1mm !important; }
   body[data-page-size="a3-landscape"] .td-month-spine { width: 24mm !important; }
-  body[data-page-size="a3-landscape"] .spine-letter { font-size: var(--print-spine-letter-size, 34pt) !important; -webkit-text-stroke: 4.5pt #0f172a !important; line-height: 0.95 !important; }
+  body[data-page-size="a3-landscape"] .spine-letter { font-size: calc(var(--print-spine-letter-size, 34pt) * var(--spine-fit, 1)) !important; -webkit-text-stroke: 4.5pt #0f172a !important; line-height: 0.9 !important; }
   body[data-page-size="a3-landscape"] .week-row { height: var(--print-row-height, 41mm) !important; min-height: var(--print-row-height, 41mm) !important; max-height: var(--print-row-height, 41mm) !important; page-break-inside: avoid !important; break-inside: avoid !important; }
   body[data-page-size="a3-landscape"] .td-week-number,
   body[data-page-size="a3-landscape"] .week-row.month-boundary-row .td-week-number {
@@ -982,7 +982,7 @@
   body[data-weeks-per-page="8"] .day-number-giant { font-size: 33pt !important; }
   body[data-weeks-per-page="8"] .td-day.td-weekend .day-number-giant { font-size: 16pt !important; }
   body[data-weeks-per-page="8"] .week-num-val { font-size: 44pt !important; }
-  body[data-weeks-per-page="8"] .spine-letter { font-size: 17pt !important; }
+  body[data-weeks-per-page="8"] .spine-letter { font-size: calc(17pt * var(--spine-fit, 1)) !important; }
 
   body[data-weeks-per-page="12"] .week-row { height: 14.1mm !important; min-height: 14.1mm !important; max-height: 14.1mm !important; }
   body[data-weeks-per-page="12"] .td-week-number { height: 14.1mm !important; max-height: 14.1mm !important; }
@@ -991,7 +991,7 @@
   body[data-weeks-per-page="12"] .day-number-giant { font-size: 22pt !important; }
   body[data-weeks-per-page="12"] .td-day.td-weekend .day-number-giant { font-size: 11pt !important; }
   body[data-weeks-per-page="12"] .week-num-val { font-size: 28pt !important; }
-  body[data-weeks-per-page="12"] .spine-letter { font-size: 12pt !important; }
+  body[data-weeks-per-page="12"] .spine-letter { font-size: calc(12pt * var(--spine-fit, 1)) !important; }
 
   body[data-weeks-per-page="4"] .week-row { height: 42.5mm !important; min-height: 42.5mm !important; max-height: 42.5mm !important; }
   body[data-weeks-per-page="4"] .td-week-number { height: 42.5mm !important; max-height: 42.5mm !important; }
@@ -1008,7 +1008,7 @@
   body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .day-number-giant { font-size: 54pt !important; }
   body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .td-day.td-weekend .day-number-giant { font-size: 24pt !important; }
   body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .week-num-val { font-size: 66pt !important; }
-  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .spine-letter { font-size: 26pt !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="8"] .spine-letter { font-size: calc(26pt * var(--spine-fit, 1)) !important; }
 
   body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .week-row { height: 20.5mm !important; min-height: 20.5mm !important; max-height: 20.5mm !important; }
   body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .td-week-number { height: 20.5mm !important; max-height: 20.5mm !important; }
@@ -1017,7 +1017,7 @@
   body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .day-number-giant { font-size: 36pt !important; }
   body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .td-day.td-weekend .day-number-giant { font-size: 16pt !important; }
   body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .week-num-val { font-size: 44pt !important; }
-  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .spine-letter { font-size: 17pt !important; }
+  body[data-page-size="a3-landscape"][data-weeks-per-page="12"] .spine-letter { font-size: calc(17pt * var(--spine-fit, 1)) !important; }
 }
 
 /* Page Size Directives (Gestionadas dinámicamente según la selección del usuario) */

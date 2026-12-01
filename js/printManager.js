@@ -229,6 +229,8 @@ const PrintManager = {
 
       const trackHeightPercent = (totalK * 100) / count;
       const trackTopPercent = -(startOffset * 100) / count;
+      const lettersPerWeek = chars.length / totalK;
+      const spineFit = lettersPerWeek <= 2.2 ? 1 : Math.max(0.55, Math.min(1, 2.15 / lettersPerWeek));
 
       spines[i] = {
         type: 'pure',
@@ -241,6 +243,7 @@ const PrintManager = {
         startOffset: startOffset,
         trackHeightPercent: trackHeightPercent,
         trackTopPercent: trackTopPercent,
+        spineFit: spineFit.toFixed(3),
         isSplitTop: isSplitTop,
         isSplitBottom: isSplitBottom,
         hasTransitionAbove: hasTransitionAbove,
@@ -524,7 +527,7 @@ const PrintManager = {
         html += `
           <td class="td-month-spine ${spineData.isMonthEven ? 'month-even' : 'month-odd'} ${splitClasses.join(' ')}" rowspan="${spineData.rowspan}" title="${spineData.monthName} ${spineData.year}">
             <div class="month-spine-viewport">
-              <div class="month-spine-continuous-track" style="height: ${spineData.trackHeightPercent}%; top: ${spineData.trackTopPercent}%;">
+              <div class="month-spine-continuous-track" style="height: ${spineData.trackHeightPercent}%; top: ${spineData.trackTopPercent}%; --spine-fit: ${spineData.spineFit || 1};">
                 ${lettersHtml}
               </div>
             </div>

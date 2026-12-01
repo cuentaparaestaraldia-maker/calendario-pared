@@ -369,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
           font-size: ${weekNumPt}pt !important;
         }
         .spine-letter {
-          font-size: ${spineLetterPt}pt !important;
+          font-size: calc(${spineLetterPt}pt * var(--spine-fit, 1)) !important;
         }
       }
       @media screen {
