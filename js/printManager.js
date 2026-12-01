@@ -6,6 +6,73 @@
  */
 
 const PrintManager = {
+  UI_LABELS: {
+    ca: {
+      defaultTitle: 'CALENDARI LABORAL',
+      weekCol: 'SET',
+      weekColShort: 'S',
+      monthCol: 'MES',
+      monthTitle: 'Mes',
+      weekTooltip: 'Setmana de l\'any',
+      monthChange: 'Canvi de mes',
+      cutGuide: 'TALLAR PER AQUÍ O SOLAPAR AMB EL FULL SEGÜENT',
+      continuousWall: 'Mural continu · Dynacast',
+      pageLabel: 'Full',
+      ofLabel: 'de',
+      yearLabel: 'Any',
+      newYear: 'Any Nou',
+      holiday: 'FESTIU',
+      closure: 'TANCAMENT',
+      milestone: 'FITA',
+      vacation: 'Vacances',
+      more: 'més'
+    },
+    es: {
+      defaultTitle: 'CALENDARIO LABORAL',
+      weekCol: 'SEM',
+      weekColShort: 'S',
+      monthCol: 'MES',
+      monthTitle: 'Mes',
+      weekTooltip: 'Semana del año',
+      monthChange: 'Cambio de mes',
+      cutGuide: 'CORTAR POR AQUÍ O SOLAPAR CON LA HOJA SIGUIENTE',
+      continuousWall: 'Mural continuo · Dynacast',
+      pageLabel: 'Hoja',
+      ofLabel: 'de',
+      yearLabel: 'Año',
+      newYear: 'Año Nuevo',
+      holiday: 'FESTIVO',
+      closure: 'CIERRE',
+      milestone: 'HITO',
+      vacation: 'Vacaciones',
+      more: 'más'
+    },
+    en: {
+      defaultTitle: 'WORK CALENDAR',
+      weekCol: 'WK',
+      weekColShort: 'W',
+      monthCol: 'MONTH',
+      monthTitle: 'Month',
+      weekTooltip: 'Week',
+      monthChange: 'Month change',
+      cutGuide: 'CUT HERE OR OVERLAP WITH NEXT PAGE',
+      continuousWall: 'Continuous Wall · Dynacast',
+      pageLabel: 'Page',
+      ofLabel: 'of',
+      yearLabel: 'Year',
+      newYear: 'New Year',
+      holiday: 'HOLIDAY',
+      closure: 'CLOSURE',
+      milestone: 'MILESTONE',
+      vacation: 'Vacation',
+      more: 'more'
+    }
+  },
+
+  getLabels(lang = 'ca') {
+    return this.UI_LABELS[lang] || this.UI_LABELS.ca;
+  },
+
   /**
    * Renderiza el contenido completo del calendario en el contenedor raíz
    */
@@ -207,8 +274,9 @@ const PrintManager = {
    * Renderiza la vista continua (Mural único de pared)
    */
   renderContinuousView(container, weeks, config) {
+    const labels = this.getLabels(config.language);
     const spines = this.calculateTableSpines(weeks);
-    const title = config.calendarTitle || 'CALENDARI LABORAL';
+    const title = config.calendarTitle || labels.defaultTitle;
 
     const gridClasses = ['calendar-grid'];
     if (config.equalDayWidths) gridClasses.push('equal-weekends');
@@ -250,6 +318,7 @@ const PrintManager = {
    * Renderiza la vista paginada (Segmentada en folios listos para imprimir y ensamblar)
    */
   renderPagesView(container, pages, config) {
+    const labels = this.getLabels(config.language);
     let html = '';
     const totalPages = pages.length;
 
@@ -260,7 +329,7 @@ const PrintManager = {
       const prevWeeks = index > 0 ? pages[index - 1].weeks : null;
       const nextWeeks = index < totalPages - 1 ? pages[index + 1].weeks : null;
       const spines = this.calculateTableSpines(page.weeks, prevWeeks, nextWeeks);
-      const title = config.calendarTitle || page.headerTitle || 'CALENDARI LABORAL';
+      const title = config.calendarTitle || page.headerTitle || labels.defaultTitle;
       const yearsInPage = Array.from(new Set(page.weeks.flatMap(w => w.days.map(d => d.year)))).join('/');
 
       html += `
@@ -295,11 +364,11 @@ const PrintManager = {
           <div class="assembly-overlap-footer ${isLast ? 'last-page-footer' : ''}">
             <div class="cut-line-indicator">
               ${!isLast && config.showCutGuides !== false
-                ? `<span>✂️ TALLAR PER AQUÍ O SOLAPAR AMB EL FULL SEGÜENT (${page.pageNumber + 1})</span>`
-                : `<span>Mural continu · Dynacast</span>`}
+                ? `<span>✂️ ${labels.cutGuide} (${page.pageNumber + 1})</span>`
+                : `<span>${labels.continuousWall}</span>`}
             </div>
             <div class="overlap-info">
-              <span>Full ${page.pageNumber} de ${totalPages} · Any ${yearsInPage}</span>
+              <span>${labels.pageLabel} ${page.pageNumber} ${labels.ofLabel} ${totalPages} · ${labels.yearLabel} ${yearsInPage}</span>
             </div>
           </div>
         </div>
@@ -348,19 +417,17 @@ const PrintManager = {
    * Cabecera de la tabla de días
    */
   renderTableHeader(config, isContinuous = false) {
-    const days = [
-      { name: 'Dilluns', short: 'DLL', isWknd: false },
-      { name: 'Dimarts', short: 'DMT', isWknd: false },
-      { name: 'Dimecres', short: 'DMC', isWknd: false },
-      { name: 'Dijous', short: 'DJU', isWknd: false },
-      { name: 'Divendres', short: 'DVI', isWknd: false },
-      { name: 'Dissabte', short: 'DSS', isWknd: true },
-      { name: 'Diumenge', short: 'DIU', isWknd: true }
-    ];
+    const labels = this.getLabels(config.language);
+    const locale = CalendarEngine.getLocale(config.language);
+    const days = locale.days.map((name, idx) => ({
+      name,
+      short: locale.daysShort[idx],
+      isWknd: idx >= 5
+    }));
     
     let thCells = '';
     if (config.weekNumberWidth !== 'hidden') {
-      const weekLabel = config.weekNumberWidth === 'extra-reduced' ? 'S' : 'SET';
+      const weekLabel = config.weekNumberWidth === 'extra-reduced' ? labels.weekColShort : labels.weekCol;
       thCells += `<th class="th-week">${weekLabel}</th>`;
     }
     
@@ -374,7 +441,7 @@ const PrintManager = {
     });
 
     if (config.showRightMonthSpine !== false) {
-      thCells += `<th class="th-month-right" title="Mes">MES</th>`;
+      thCells += `<th class="th-month-right" title="${labels.monthTitle}">${labels.monthCol}</th>`;
     }
 
     return `
@@ -390,6 +457,7 @@ const PrintManager = {
    * Fila individual de una semana
    */
   renderWeekRow(week, config, spineData = null) {
+    const labels = this.getLabels(config.language);
     const rowClasses = ['week-row'];
     if (week.isMonthBoundaryRow) rowClasses.push('month-boundary-row');
     if (week.isYearBoundaryRow) rowClasses.push('year-boundary-row');
@@ -399,7 +467,7 @@ const PrintManager = {
     // 1. Columna del Número de Semana (si no está oculta)
     if (config.weekNumberWidth !== 'hidden') {
       html += `
-        <td class="td-week-number" title="Setmana de l'any ${week.isoWeekNum}">
+        <td class="td-week-number" title="${labels.weekTooltip} ${week.isoWeekNum}">
           <span class="week-num-val">${String(week.isoWeekNum).padStart(2, '0')}</span>
         </td>
       `;
@@ -419,7 +487,7 @@ const PrintManager = {
       if (spineData.type === 'transition') {
         // Cuadrante Diagonal de Transición (Esquina superior izquierda a inferior derecha)
         html += `
-          <td class="td-month-spine month-transition" rowspan="1" title="Canvi de mes: ${spineData.prevMonthName} ➔ ${spineData.nextMonthName}">
+          <td class="td-month-spine month-transition" rowspan="1" title="${labels.monthChange}: ${spineData.prevMonthName} ➔ ${spineData.nextMonthName}">
             <div class="month-transition-viewport">
               <svg class="month-diagonal-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <!-- Triángulo Superior (Mes Anterior / Saliente) -->
@@ -463,6 +531,7 @@ const PrintManager = {
    * Optimizado para visibilidad desde lejos con número gigante
    */
   renderDayCell(day, config) {
+    const labels = this.getLabels(config.language);
     const event = EventManager.getDayEvent(day.dateKey);
     const vacations = EventManager.getDayVacations(day.dateKey);
     const note = EventManager.getDayNote(day.dateKey);
@@ -470,6 +539,10 @@ const PrintManager = {
     const isHoliday = (event && event.type === 'holiday');
     const isClosure = (event && event.type === 'closure');
     const isMilestone = (event && event.type === 'milestone');
+    const isCustom1 = (event && event.type === 'custom1');
+    const isCustom2 = (event && event.type === 'custom2');
+    const customTypes = (config && config.customDayTypes) ? config.customDayTypes : {};
+    const customCfg = isCustom1 ? customTypes.custom1 : (isCustom2 ? customTypes.custom2 : null);
 
     let classes = ['td-day'];
     classes.push(day.isWeekend ? 'td-weekend' : 'td-workday');
@@ -492,16 +565,18 @@ const PrintManager = {
     if (isHoliday) classes.push('is-holiday');
     if (isClosure) classes.push('is-closure');
     if (isMilestone) classes.push('is-milestone');
+    if (isCustom1) classes.push('is-custom-day', 'is-custom1');
+    if (isCustom2) classes.push('is-custom-day', 'is-custom2');
     if (!day.isInRange) classes.push('is-out-of-range');
 
     let html = `<td class="${classes.join(' ')}" data-date="${day.dateKey}">`;
     html += `<div class="day-cell-inner">`;
 
-    // Cabecera de la celda: Distintivo de Año Nuevo, Nombre de Mes (Día 1) o etiqueta de festivo/cierre
+    // Cabecera de la celda: Distintivo de Año Nuevo, Nombre de Mes (Día 1) o etiqueta de festivo/cierre/custom
     html += `<div class="day-cell-header">`;
     if (day.isYearBoundaryLeft || (day.isFirstOfMonth && day.monthIndex === 0)) {
       html += `
-        <span class="new-year-badge" title="Any Nou ${day.year}">
+        <span class="new-year-badge" title="${labels.newYear} ${day.year}">
           ★ ${day.year} ★
         </span>
       `;
@@ -512,11 +587,13 @@ const PrintManager = {
         </span>
       `;
     } else if (isHoliday) {
-      html += `<span class="event-mini-badge holiday" title="${event.title}">FESTIU</span>`;
+      html += `<span class="event-mini-badge holiday" title="${event.title}">${labels.holiday}</span>`;
     } else if (isClosure) {
-      html += `<span class="event-mini-badge closure" title="${event.title}">TANCAMENT</span>`;
+      html += `<span class="event-mini-badge closure" title="${event.title}">${labels.closure}</span>`;
     } else if (isMilestone) {
-      html += `<span class="event-mini-badge milestone" title="${event.title}">FITA</span>`;
+      html += `<span class="event-mini-badge milestone" title="${event.title}">${labels.milestone}</span>`;
+    } else if ((isCustom1 || isCustom2) && customCfg && customCfg.title) {
+      html += `<span class="event-mini-badge custom-day" title="${event.title}">${customCfg.title.toUpperCase()}</span>`;
     }
     html += `</div>`;
 
@@ -533,9 +610,11 @@ const PrintManager = {
     // Si hay nota manual o nombre de festivo detallado
     if (note) {
       html += `<div class="day-note-mini" title="${note}">${note}</div>`;
-    } else if (isHoliday && event.title && event.title !== 'Festivo' && event.title !== 'Festiu') {
+    } else if (isHoliday && event.title && !['Festivo', 'Festiu', 'Holiday'].includes(event.title)) {
       html += `<div class="event-title-mini" title="${event.title}">${event.title}</div>`;
-    } else if (isClosure && event.title && event.title !== 'Cierre' && event.title !== 'Tancament') {
+    } else if (isClosure && event.title && !['Cierre', 'Tancament', 'Closure'].includes(event.title)) {
+      html += `<div class="event-title-mini" title="${event.title}">${event.title}</div>`;
+    } else if ((isCustom1 || isCustom2) && event.title && (!customCfg || event.title !== customCfg.title)) {
       html += `<div class="event-title-mini" title="${event.title}">${event.title}</div>`;
     }
 
@@ -545,13 +624,13 @@ const PrintManager = {
       const maxShow = 5;
       vacations.slice(0, maxShow).forEach(m => {
         html += `
-          <div class="vacation-bubble" style="background-color: ${m.color};" title="Vacances: ${m.name}">
+          <div class="vacation-bubble" style="background-color: ${m.color};" title="${labels.vacation}: ${m.name}">
             <span>${m.initials}</span>
           </div>
         `;
       });
       if (vacations.length > maxShow) {
-        html += `<div class="vacation-bubble vacation-more-tag" title="+${vacations.length - maxShow} més">+${vacations.length - maxShow}</div>`;
+        html += `<div class="vacation-bubble vacation-more-tag" title="+${vacations.length - maxShow} ${labels.more}">+${vacations.length - maxShow}</div>`;
       }
       html += `</div>`;
     }

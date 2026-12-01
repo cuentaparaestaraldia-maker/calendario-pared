@@ -72,9 +72,21 @@ const WorkspaceManager = {
     }
     const id = cal.id || defaultId;
     const name = cal.name || defaultName;
-    const config = (cal.config && typeof cal.config === 'object') 
-      ? { ...template.config, ...cal.config } 
-      : template.config;
+    const rawConfig = (cal.config && typeof cal.config === 'object') ? cal.config : {};
+    const config = {
+      ...template.config,
+      ...rawConfig,
+      customDayTypes: {
+        custom1: {
+          ...template.config.customDayTypes.custom1,
+          ...(rawConfig.customDayTypes && rawConfig.customDayTypes.custom1 ? rawConfig.customDayTypes.custom1 : {})
+        },
+        custom2: {
+          ...template.config.customDayTypes.custom2,
+          ...(rawConfig.customDayTypes && rawConfig.customDayTypes.custom2 ? rawConfig.customDayTypes.custom2 : {})
+        }
+      }
+    };
     const data = (cal.data && typeof cal.data === 'object') 
       ? {
         members: Array.isArray(cal.data.members) ? cal.data.members : template.data.members,
@@ -179,9 +191,14 @@ const WorkspaceManager = {
         weekNumberWidth: 'normal',
         fontScale: 'normal',
         weekStartDay: 1,
+        language: 'ca',
         theme: 'theme-senyera',
         calendarTitle: '',
-        customLogo: null
+        customLogo: null,
+        customDayTypes: {
+          custom1: { title: '', color: '#2563eb' },
+          custom2: { title: '', color: '#7c3aed' }
+        }
       },
       data: baseData ? JSON.parse(JSON.stringify(baseData)) : {
         members: [

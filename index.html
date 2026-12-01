@@ -257,6 +257,15 @@
         </div>
 
         <div class="form-group">
+          <label class="form-label" for="calendarLanguage">Idioma del Calendario</label>
+          <select id="calendarLanguage" class="form-control">
+            <option value="ca" selected>Català</option>
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <div class="form-group">
           <label class="form-label" for="calendarTitle">Títol del Calendari</label>
           <input type="text" id="calendarTitle" class="form-control" placeholder="CALENDARI LABORAL 2026-2027">
         </div>
@@ -410,6 +419,24 @@
           </div>
         </div>
 
+        <!-- Custom Day Types Configuration -->
+        <div class="card-box">
+          <h4 class="box-title">Tipos de Día Personalizados</h4>
+          <p class="form-hint" style="font-size:0.74rem; color:#64748b; margin-top:-4px; margin-bottom:10px;">
+            Configura hasta 2 tipos con fondo completo. Al ponerles título se activan aquí y al clicar en cualquier día del calendario.
+          </p>
+          <div class="custom-day-type-row">
+            <input type="color" id="customDay1Color" class="color-picker" value="#2563eb" title="Color de fondo Tipo 1">
+            <input type="text" id="customDay1Title" class="form-control" placeholder="Tipo 1 (ej: Formación, Inventario...)" maxlength="32">
+            <button type="button" id="btnClearCustomDay1" class="item-delete-btn" title="Desactivar Tipo 1" style="display:none;">&times;</button>
+          </div>
+          <div class="custom-day-type-row" style="margin-top:8px;">
+            <input type="color" id="customDay2Color" class="color-picker" value="#7c3aed" title="Color de fondo Tipo 2">
+            <input type="text" id="customDay2Title" class="form-control" placeholder="Tipo 2 (ej: Teletrabajo, Evento...)" maxlength="32">
+            <button type="button" id="btnClearCustomDay2" class="item-delete-btn" title="Desactivar Tipo 2" style="display:none;">&times;</button>
+          </div>
+        </div>
+
         <!-- Add Custom Holiday / Closure -->
         <div class="card-box">
           <h4 class="box-title">Añadir Festivo o Cierre</h4>
@@ -505,6 +532,20 @@
               <div class="card-inner">
                 <span class="icon">🏢</span>
                 <span class="name">Cierre Empresa</span>
+              </div>
+            </label>
+            <label class="toggle-card toggle-card-custom" id="modalToggleCustom1" data-type="custom1" style="display:none;">
+              <input type="radio" name="dayStatusRadio" value="custom1">
+              <div class="card-inner">
+                <span class="custom-color-dot" id="modalCustom1Dot"></span>
+                <span class="name" id="modalCustom1Name">Personalizado 1</span>
+              </div>
+            </label>
+            <label class="toggle-card toggle-card-custom" id="modalToggleCustom2" data-type="custom2" style="display:none;">
+              <input type="radio" name="dayStatusRadio" value="custom2">
+              <div class="card-inner">
+                <span class="custom-color-dot" id="modalCustom2Dot"></span>
+                <span class="name" id="modalCustom2Name">Personalizado 2</span>
               </div>
             </label>
           </div>

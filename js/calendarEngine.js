@@ -5,6 +5,40 @@
  */
 
 const CalendarEngine = {
+  LOCALES: {
+    ca: {
+      months: [
+        'Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny',
+        'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'
+      ],
+      monthsShort: ['GEN', 'FEB', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OCT', 'NOV', 'DES'],
+      days: ['Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte', 'Diumenge'],
+      daysShort: ['DLL', 'DMT', 'DMC', 'DJU', 'DVI', 'DSS', 'DIU']
+    },
+    es: {
+      months: [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      ],
+      monthsShort: ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'],
+      days: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+      daysShort: ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM']
+    },
+    en: {
+      months: [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ],
+      monthsShort: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      daysShort: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+    }
+  },
+
+  getLocale(lang = 'ca') {
+    return this.LOCALES[lang] || this.LOCALES.ca;
+  },
+
   MONTH_NAMES_CA: [
     'Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny',
     'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'
@@ -79,6 +113,7 @@ const CalendarEngine = {
 
     const weekStartDay = options.weekStartDay !== undefined ? options.weekStartDay : 1; // 1 = Lunes
     const weekendDisplay = options.weekendDisplay || 'full'; // 'full', 'compact', 'workdays-only'
+    const locale = this.getLocale(options.language);
 
     // Ajustar start al primer día de la semana que contiene start
     const current = new Date(start);
@@ -122,8 +157,8 @@ const CalendarEngine = {
           dateKey: dateKey,
           dayOfMonth: dayOfMonth,
           monthIndex: monthIndex,
-          monthName: this.MONTH_NAMES_ES[monthIndex],
-          monthShort: this.MONTH_SHORT_ES[monthIndex],
+          monthName: locale.months[monthIndex],
+          monthShort: locale.monthsShort[monthIndex],
           year: year,
           dayOfWeek: dayOfWeekIndex,
           isWeekend: isWeekend,
@@ -137,7 +172,7 @@ const CalendarEngine = {
       }
 
       // Nombres de los meses que toca esta semana
-      const monthsArray = Array.from(monthsInWeekSet).map(m => this.MONTH_SHORT_ES[m]);
+      const monthsArray = Array.from(monthsInWeekSet).map(m => locale.monthsShort[m]);
       const monthsLabel = monthsArray.join(' / ');
 
       weeks.push({

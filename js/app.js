@@ -33,9 +33,20 @@ document.addEventListener('DOMContentLoaded', () => {
       weekNumberWidth: activeCfg.weekNumberWidth || 'normal',
       fontScale: activeCfg.fontScale || 'normal',
       weekStartDay: activeCfg.weekStartDay !== undefined ? activeCfg.weekStartDay : 1,
+      language: activeCfg.language || 'ca',
       theme: activeCfg.theme || 'theme-senyera',
       calendarTitle: activeCfg.calendarTitle || '',
       customLogo: activeCfg.customLogo || null,
+      customDayTypes: {
+        custom1: {
+          title: (activeCfg.customDayTypes && activeCfg.customDayTypes.custom1 && activeCfg.customDayTypes.custom1.title) || '',
+          color: (activeCfg.customDayTypes && activeCfg.customDayTypes.custom1 && activeCfg.customDayTypes.custom1.color) || '#2563eb'
+        },
+        custom2: {
+          title: (activeCfg.customDayTypes && activeCfg.customDayTypes.custom2 && activeCfg.customDayTypes.custom2.title) || '',
+          color: (activeCfg.customDayTypes && activeCfg.customDayTypes.custom2 && activeCfg.customDayTypes.custom2.color) || '#7c3aed'
+        }
+      },
       viewMode: 'continuous', // 'continuous' o 'pages'
       zoomLevel: 1.0,
       selectedDayKey: null
@@ -88,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showPageNumbers: document.getElementById('showPageNumbers'),
     weekendDisplay: document.getElementById('weekendDisplay'),
     weekStartDay: document.getElementById('weekStartDay'),
+    calendarLanguage: document.getElementById('calendarLanguage'),
     calendarTitle: document.getElementById('calendarTitle'),
     inputCustomLogo: document.getElementById('inputCustomLogo'),
     btnResetLogo: document.getElementById('btnResetLogo'),
@@ -134,6 +146,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Holidays & Closures DOM
     holidayPresetSelect: document.getElementById('holidayPresetSelect'),
     btnLoadPresetHolidays: document.getElementById('btnLoadPresetHolidays'),
+    customDay1Color: document.getElementById('customDay1Color'),
+    customDay1Title: document.getElementById('customDay1Title'),
+    btnClearCustomDay1: document.getElementById('btnClearCustomDay1'),
+    customDay2Color: document.getElementById('customDay2Color'),
+    customDay2Title: document.getElementById('customDay2Title'),
+    btnClearCustomDay2: document.getElementById('btnClearCustomDay2'),
     eventDate: document.getElementById('eventDate'),
     eventTitle: document.getElementById('eventTitle'),
     eventType: document.getElementById('eventType'),
@@ -157,6 +175,12 @@ document.addEventListener('DOMContentLoaded', () => {
     btnModalSave: document.getElementById('btnModalSave'),
     btnModalDeleteDayEvents: document.getElementById('btnModalDeleteDayEvents'),
     dayStatusRadios: document.querySelectorAll('input[name="dayStatusRadio"]'),
+    modalToggleCustom1: document.getElementById('modalToggleCustom1'),
+    modalCustom1Dot: document.getElementById('modalCustom1Dot'),
+    modalCustom1Name: document.getElementById('modalCustom1Name'),
+    modalToggleCustom2: document.getElementById('modalToggleCustom2'),
+    modalCustom2Dot: document.getElementById('modalCustom2Dot'),
+    modalCustom2Name: document.getElementById('modalCustom2Name'),
     holidayNameGroup: document.getElementById('holidayNameGroup'),
     modalHolidayName: document.getElementById('modalHolidayName'),
     modalMembersVacationList: document.getElementById('modalMembersVacationList'),
@@ -357,6 +381,92 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
+   * Calcula un color de texto legible (blanco o negro) según la luminosidad del fondo hex
+   */
+  function getContrastColor(hexColor) {
+    if (!hexColor || typeof hexColor !== 'string' || !hexColor.startsWith('#') || hexColor.length < 7) {
+      return '#ffffff';
+    }
+    const r = parseInt(hexColor.slice(1, 3), 16);
+    const g = parseInt(hexColor.slice(3, 5), 16);
+    const b = parseInt(hexColor.slice(5, 7), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.62 ? '#0f172a' : '#ffffff';
+  }
+
+  /**
+   * Aplica las variables CSS para los tipos de día personalizados
+   */
+  function syncCustomDayTypesStyles() {
+    const c1 = (state.customDayTypes && state.customDayTypes.custom1) ? state.customDayTypes.custom1 : { color: '#2563eb' };
+    const c2 = (state.customDayTypes && state.customDayTypes.custom2) ? state.customDayTypes.custom2 : { color: '#7c3aed' };
+    document.documentElement.style.setProperty('--custom1-bg', c1.color || '#2563eb');
+    document.documentElement.style.setProperty('--custom1-fg', getContrastColor(c1.color || '#2563eb'));
+    document.documentElement.style.setProperty('--custom2-bg', c2.color || '#7c3aed');
+    document.documentElement.style.setProperty('--custom2-fg', getContrastColor(c2.color || '#7c3aed'));
+  }
+
+  /**
+   * Sincroniza la UI de tipos de día personalizados en el dashboard, selector y modal de día
+   */
+  function syncCustomDayTypesUI() {
+    const types = state.customDayTypes || {
+      custom1: { title: '', color: '#2563eb' },
+      custom2: { title: '', color: '#7c3aed' }
+    };
+    const c1 = types.custom1 || { title: '', color: '#2563eb' };
+    const c2 = types.custom2 || { title: '', color: '#7c3aed' };
+
+    if (dom.customDay1Color) dom.customDay1Color.value = c1.color || '#2563eb';
+    if (dom.customDay1Title) dom.customDay1Title.value = c1.title || '';
+    if (dom.btnClearCustomDay1) dom.btnClearCustomDay1.style.display = (c1.title && c1.title.trim()) ? 'inline-flex' : 'none';
+
+    if (dom.customDay2Color) dom.customDay2Color.value = c2.color || '#7c3aed';
+    if (dom.customDay2Title) dom.customDay2Title.value = c2.title || '';
+    if (dom.btnClearCustomDay2) dom.btnClearCustomDay2.style.display = (c2.title && c2.title.trim()) ? 'inline-flex' : 'none';
+
+    // Actualizar opciones en el <select id="eventType">
+    if (dom.eventType) {
+      const prevVal = dom.eventType.value;
+      let opts = `
+        <option value="holiday">🎉 Festivo Oficial</option>
+        <option value="closure">🏢 Cierre de Empresa / Vacaciones colectivas</option>
+        <option value="milestone">🚩 Hito / Entrega / Fecha Clave</option>
+      `;
+      if (c1.title && c1.title.trim()) {
+        opts += `<option value="custom1">🎨 ${c1.title.trim()}</option>`;
+      }
+      if (c2.title && c2.title.trim()) {
+        opts += `<option value="custom2">🎨 ${c2.title.trim()}</option>`;
+      }
+      dom.eventType.innerHTML = opts;
+      if (Array.from(dom.eventType.options).some(o => o.value === prevVal)) {
+        dom.eventType.value = prevVal;
+      }
+    }
+
+    // Actualizar tarjetas en el modal de día (#dayModal)
+    if (dom.modalToggleCustom1) {
+      const active1 = !!(c1.title && c1.title.trim());
+      dom.modalToggleCustom1.style.display = active1 ? '' : 'none';
+      if (active1) {
+        if (dom.modalCustom1Dot) dom.modalCustom1Dot.style.backgroundColor = c1.color || '#2563eb';
+        if (dom.modalCustom1Name) dom.modalCustom1Name.textContent = c1.title.trim();
+      }
+    }
+    if (dom.modalToggleCustom2) {
+      const active2 = !!(c2.title && c2.title.trim());
+      dom.modalToggleCustom2.style.display = active2 ? '' : 'none';
+      if (active2) {
+        if (dom.modalCustom2Dot) dom.modalCustom2Dot.style.backgroundColor = c2.color || '#7c3aed';
+        if (dom.modalCustom2Name) dom.modalCustom2Name.textContent = c2.title.trim();
+      }
+    }
+
+    syncCustomDayTypesStyles();
+  }
+
+  /**
    * Actualiza y re-renderiza el calendario completo
    */
   function updateCalendar() {
@@ -364,6 +474,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof WorkspaceManager !== 'undefined' && WorkspaceManager.updateActiveConfig) {
       WorkspaceManager.updateActiveConfig(state);
     }
+
+    syncCustomDayTypesStyles();
 
     // Aplicar regla @page dinámica para tamaño de papel de impresión, altura de semanas y escala tipográfica
     applyDynamicPageSize(state.pageSize, state.weeksPerPage, state.fontScale);
@@ -374,7 +486,8 @@ document.addEventListener('DOMContentLoaded', () => {
       state.endDate,
       {
         weekStartDay: state.weekStartDay,
-        weekendDisplay: state.weekendDisplay
+        weekendDisplay: state.weekendDisplay,
+        language: state.language
       }
     );
 
@@ -388,7 +501,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const startD = CalendarEngine.parseDateKey(state.startDate);
     const endD = CalendarEngine.parseDateKey(state.endDate);
-    dom.calendarPeriodLabel.textContent = `${CalendarEngine.MONTH_NAMES_ES[startD.getMonth()]} ${startD.getFullYear()} – ${CalendarEngine.MONTH_NAMES_ES[endD.getMonth()]} ${endD.getFullYear()}`;
+    const locale = CalendarEngine.getLocale(state.language);
+    dom.calendarPeriodLabel.textContent = `${locale.months[startD.getMonth()]} ${startD.getFullYear()} – ${locale.months[endD.getMonth()]} ${endD.getFullYear()}`;
 
     // Renderizar con PrintManager
     PrintManager.render(dom.calendarRoot, weeks, state);
@@ -430,9 +544,11 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   function openDayModal(dateKey) {
     state.selectedDayKey = dateKey;
+    syncCustomDayTypesUI();
     const dateObj = CalendarEngine.parseDateKey(dateKey);
-    const dayOfWeekName = CalendarEngine.DAY_NAMES_ES[dateObj.getDay() === 0 ? 6 : dateObj.getDay() - 1];
-    const monthName = CalendarEngine.MONTH_NAMES_ES[dateObj.getMonth()];
+    const locale = CalendarEngine.getLocale(state.language);
+    const dayOfWeekName = locale.days[dateObj.getDay() === 0 ? 6 : dateObj.getDay() - 1];
+    const monthName = locale.months[dateObj.getMonth()];
     const isoWeek = CalendarEngine.getISOWeekNumber(dateObj);
 
     dom.modalDayTitle.textContent = `${dayOfWeekName} ${dateObj.getDate()} de ${monthName}, ${dateObj.getFullYear()}`;
@@ -501,7 +617,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (selectedStatus === 'workday') {
       EventManager.removeEvent(dateKey);
     } else {
-      const title = dom.modalHolidayName.value.trim();
+      let title = dom.modalHolidayName.value.trim();
+      if (!title && (selectedStatus === 'custom1' || selectedStatus === 'custom2')) {
+        const customCfg = state.customDayTypes && state.customDayTypes[selectedStatus];
+        title = (customCfg && customCfg.title) ? customCfg.title.trim() : '';
+      }
       EventManager.setDayEvent(dateKey, selectedStatus, title);
     }
 
@@ -674,11 +794,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     sortedKeys.forEach(dateKey => {
       const ev = events[dateKey];
-      const icon = ev.type === 'holiday' ? '🎉' : (ev.type === 'closure' ? '🏢' : '🚩');
+      let iconHtml = '🚩';
+      if (ev.type === 'holiday') {
+        iconHtml = '🎉';
+      } else if (ev.type === 'closure') {
+        iconHtml = '🏢';
+      } else if (ev.type === 'custom1' || ev.type === 'custom2') {
+        const customCfg = state.customDayTypes && state.customDayTypes[ev.type];
+        const dotColor = (customCfg && customCfg.color) ? customCfg.color : '#2563eb';
+        iconHtml = `<span class="member-color-dot" style="background-color: ${dotColor}; display:inline-block; vertical-align:middle;"></span>`;
+      }
       html += `
         <div class="event-item">
           <div class="event-info">
-            <span>${icon}</span>
+            <span>${iconHtml}</span>
             <span><code>${dateKey}</code> · <strong>${ev.title}</strong></span>
           </div>
           <button class="item-delete-btn" data-date="${dateKey}" title="Eliminar">&times;</button>
@@ -724,9 +853,20 @@ document.addEventListener('DOMContentLoaded', () => {
     state.weekNumberWidth = cfg.weekNumberWidth || 'normal';
     state.fontScale = cfg.fontScale || 'normal';
     state.weekStartDay = cfg.weekStartDay !== undefined ? cfg.weekStartDay : 1;
+    state.language = cfg.language || 'ca';
     state.theme = cfg.theme || 'theme-senyera';
     state.calendarTitle = cfg.calendarTitle || '';
     state.customLogo = cfg.customLogo || null;
+    state.customDayTypes = {
+      custom1: {
+        title: (cfg.customDayTypes && cfg.customDayTypes.custom1 && cfg.customDayTypes.custom1.title) || '',
+        color: (cfg.customDayTypes && cfg.customDayTypes.custom1 && cfg.customDayTypes.custom1.color) || '#2563eb'
+      },
+      custom2: {
+        title: (cfg.customDayTypes && cfg.customDayTypes.custom2 && cfg.customDayTypes.custom2.title) || '',
+        color: (cfg.customDayTypes && cfg.customDayTypes.custom2 && cfg.customDayTypes.custom2.color) || '#7c3aed'
+      }
+    };
     state.viewMode = (cfg.viewMode === 'pages') ? 'pages' : 'continuous';
     state.zoomLevel = (typeof cfg.zoomLevel === 'number' && !isNaN(cfg.zoomLevel) && cfg.zoomLevel >= 0.3) ? cfg.zoomLevel : 1.0;
 
@@ -745,7 +885,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dom.showPageNumbers) dom.showPageNumbers.checked = state.showPageNumbers;
     if (dom.weekendDisplay) dom.weekendDisplay.value = state.weekendDisplay;
     if (dom.weekStartDay) dom.weekStartDay.value = state.weekStartDay;
+    if (dom.calendarLanguage) dom.calendarLanguage.value = state.language;
     if (dom.calendarTitle) dom.calendarTitle.value = state.calendarTitle;
+
+    syncCustomDayTypesUI();
 
     // Sincronizar botones de vista
     if (dom.viewContinuousBtn && dom.viewPagesBtn) {
@@ -1191,6 +1334,13 @@ document.addEventListener('DOMContentLoaded', () => {
     updateCalendar();
   });
 
+  if (dom.calendarLanguage) {
+    dom.calendarLanguage.addEventListener('change', (e) => {
+      state.language = e.target.value;
+      updateCalendar();
+    });
+  }
+
   dom.calendarTitle.addEventListener('input', (e) => {
     state.calendarTitle = e.target.value.trim();
     updateCalendar();
@@ -1465,18 +1615,55 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast(`Festivos (${preset}) cargados para ${startY}-${endY}`);
   });
 
+  // Configuración de Tipos de Día Personalizados (custom1 y custom2)
+  function bindCustomDayTypeControls(slotKey, titleInput, colorInput, clearBtn) {
+    if (titleInput) {
+      titleInput.addEventListener('input', (e) => {
+        state.customDayTypes[slotKey].title = e.target.value;
+        syncCustomDayTypesUI();
+        renderEventsList();
+        updateCalendar();
+      });
+    }
+    if (colorInput) {
+      colorInput.addEventListener('input', (e) => {
+        state.customDayTypes[slotKey].color = e.target.value;
+        syncCustomDayTypesUI();
+        renderEventsList();
+        updateCalendar();
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        state.customDayTypes[slotKey].title = '';
+        syncCustomDayTypesUI();
+        renderEventsList();
+        updateCalendar();
+        showToast('Tipo personalizado desactivado');
+      });
+    }
+  }
+
+  bindCustomDayTypeControls('custom1', dom.customDay1Title, dom.customDay1Color, dom.btnClearCustomDay1);
+  bindCustomDayTypeControls('custom2', dom.customDay2Title, dom.customDay2Color, dom.btnClearCustomDay2);
+
   // Añadir Evento / Festivo Manual
   dom.btnAddEvent.addEventListener('click', () => {
     const date = dom.eventDate.value;
-    const title = dom.eventTitle.value;
+    let title = dom.eventTitle.value.trim();
     const type = dom.eventType.value;
 
-    if (!date || !title.trim()) {
+    if (!title && (type === 'custom1' || type === 'custom2')) {
+      const customCfg = state.customDayTypes && state.customDayTypes[type];
+      title = (customCfg && customCfg.title) ? customCfg.title.trim() : '';
+    }
+
+    if (!date || !title) {
       alert('Introduce la fecha y el nombre del festivo/cierre.');
       return;
     }
 
-    EventManager.setDayEvent(date, type, title.trim());
+    EventManager.setDayEvent(date, type, title);
     dom.eventTitle.value = '';
     renderEventsList();
     updateCalendar();

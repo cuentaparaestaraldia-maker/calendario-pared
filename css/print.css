@@ -565,7 +565,7 @@
     --month-boundary-color: #06b6d4 !important;
   }
 
-  body.theme-eco-white .td-day:not(.is-holiday):not(.is-closure) {
+  body.theme-eco-white .td-day:not(.is-holiday):not(.is-closure):not(.is-custom-day) {
     background-color: #ffffff !important;
   }
 
@@ -597,7 +597,7 @@
     --month-b-accent: #b91c1c !important;
   }
 
-  body.theme-white-duo .td-day:not(.is-holiday):not(.is-closure) {
+  body.theme-white-duo .td-day:not(.is-holiday):not(.is-closure):not(.is-custom-day) {
     background-color: #ffffff !important;
   }
 
@@ -778,6 +778,43 @@
   body.theme-eco-white .td-day.is-closure .day-number-giant,
   .td-day.is-closure .day-number-giant {
     color: #ffffff !important;
+  }
+
+  /* Custom Day Types in Print */
+  body.theme-eco-white .td-day.is-custom1,
+  body.theme-white-duo .td-day.is-custom1,
+  .td-day.is-custom1,
+  .td-day.is-custom1.is-wednesday,
+  .td-day.is-custom1.td-weekend,
+  .td-day.month-odd.is-custom1,
+  .td-day.month-even.is-custom1,
+  .td-day.month-odd.is-wednesday.is-custom1,
+  .td-day.month-even.is-wednesday.is-custom1 {
+    background-color: var(--custom1-bg, #2563eb) !important;
+  }
+
+  body.theme-eco-white .td-day.is-custom1 .day-number-giant,
+  body.theme-white-duo .td-day.is-custom1 .day-number-giant,
+  .td-day.is-custom1 .day-number-giant {
+    color: var(--custom1-fg, #ffffff) !important;
+  }
+
+  body.theme-eco-white .td-day.is-custom2,
+  body.theme-white-duo .td-day.is-custom2,
+  .td-day.is-custom2,
+  .td-day.is-custom2.is-wednesday,
+  .td-day.is-custom2.td-weekend,
+  .td-day.month-odd.is-custom2,
+  .td-day.month-even.is-custom2,
+  .td-day.month-odd.is-wednesday.is-custom2,
+  .td-day.month-even.is-wednesday.is-custom2 {
+    background-color: var(--custom2-bg, #7c3aed) !important;
+  }
+
+  body.theme-eco-white .td-day.is-custom2 .day-number-giant,
+  body.theme-white-duo .td-day.is-custom2 .day-number-giant,
+  .td-day.is-custom2 .day-number-giant {
+    color: var(--custom2-fg, #ffffff) !important;
   }
 
   /* Vacation Bubbles in Print (Fila horizontal de globitos compactos con iniciales) */
