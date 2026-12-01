@@ -92,7 +92,8 @@ const WorkspaceManager = {
         members: Array.isArray(cal.data.members) ? cal.data.members : template.data.members,
         vacations: (cal.data.vacations && typeof cal.data.vacations === 'object') ? cal.data.vacations : {},
         events: (cal.data.events && typeof cal.data.events === 'object') ? cal.data.events : {},
-        notes: (cal.data.notes && typeof cal.data.notes === 'object') ? cal.data.notes : {}
+        notes: (cal.data.notes && typeof cal.data.notes === 'object') ? cal.data.notes : {},
+        bands: (cal.data.bands && typeof cal.data.bands === 'object') ? cal.data.bands : {}
       } 
       : template.data;
 
@@ -209,7 +210,8 @@ const WorkspaceManager = {
         ],
         vacations: {},
         events: {},
-        notes: {}
+        notes: {},
+        bands: {}
       }
     };
   },

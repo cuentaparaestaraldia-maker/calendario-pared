@@ -156,6 +156,11 @@ document.addEventListener('DOMContentLoaded', () => {
     eventTitle: document.getElementById('eventTitle'),
     eventType: document.getElementById('eventType'),
     btnAddEvent: document.getElementById('btnAddEvent'),
+    bandDate: document.getElementById('bandDate'),
+    bandColor: document.getElementById('bandColor'),
+    bandText: document.getElementById('bandText'),
+    btnAddBand: document.getElementById('btnAddBand'),
+    bandsList: document.getElementById('bandsList'),
     eventsList: document.getElementById('eventsList'),
     eventCountBadge: document.getElementById('eventCountBadge'),
     btnClearAllEvents: document.getElementById('btnClearAllEvents'),
@@ -185,6 +190,10 @@ document.addEventListener('DOMContentLoaded', () => {
     modalHolidayName: document.getElementById('modalHolidayName'),
     modalMembersVacationList: document.getElementById('modalMembersVacationList'),
     modalDayNote: document.getElementById('modalDayNote'),
+    modalBandsList: document.getElementById('modalBandsList'),
+    modalBandColor: document.getElementById('modalBandColor'),
+    modalBandText: document.getElementById('modalBandText'),
+    btnModalAddBand: document.getElementById('btnModalAddBand'),
 
     // Tabs
     tabButtons: document.querySelectorAll('.tab-btn'),
@@ -573,6 +582,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Cargar notas
     dom.modalDayNote.value = EventManager.getDayNote(dateKey);
 
+    // Cargar bandas de color personalizadas de este día
+    if (dom.modalBandText) dom.modalBandText.value = '';
+    renderModalBandsList(dateKey);
+
     // Renderizar miembros para vacaciones de este día
     const currentVacationMembers = EventManager.getDayVacations(dateKey).map(m => m.id);
     let membersHtml = '';
@@ -637,10 +650,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const note = dom.modalDayNote.value.trim();
     EventManager.setDayNote(dateKey, note);
 
+    // 4. Si el usuario escribió texto en la banda pero no pulsó "+ Añadir", añadirla automáticamente al guardar
+    if (dom.modalBandText && dom.modalBandText.value.trim()) {
+      const bColor = dom.modalBandColor ? dom.modalBandColor.value : '#0ea5e9';
+      EventManager.addDayBand(dateKey, dom.modalBandText.value.trim(), bColor);
+      dom.modalBandText.value = '';
+    }
+
     closeDayModal();
     updateCalendar();
     renderMembersList();
     renderEventsList();
+    renderBandsList();
     showToast(`Día ${dateKey} actualizado`);
   }
 
@@ -824,6 +845,75 @@ document.addEventListener('DOMContentLoaded', () => {
         const dateKey = e.target.getAttribute('data-date');
         EventManager.removeEvent(dateKey);
         renderEventsList();
+        updateCalendar();
+      });
+    });
+  }
+
+  /**
+   * Renderiza las bandas de color personalizadas en el modal de un día concreto
+   */
+  function renderModalBandsList(dateKey) {
+    if (!dom.modalBandsList) return;
+    const bands = EventManager.getDayBands(dateKey);
+    let html = '';
+
+    bands.forEach(b => {
+      const fg = getContrastColor(b.color);
+      html += `
+        <div class="modal-band-item">
+          <span class="modal-band-preview" style="background-color: ${b.color}; color: ${fg};">${b.text}</span>
+          <button type="button" class="item-delete-btn" data-band-id="${b.id}" title="Eliminar banda">&times;</button>
+        </div>
+      `;
+    });
+
+    dom.modalBandsList.innerHTML = html;
+
+    dom.modalBandsList.querySelectorAll('.item-delete-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const bandId = e.target.getAttribute('data-band-id');
+        EventManager.removeDayBand(dateKey, bandId);
+        renderModalBandsList(dateKey);
+        renderBandsList();
+        updateCalendar();
+      });
+    });
+  }
+
+  /**
+   * Renderiza la lista de bandas de color personalizadas en el dashboard
+   */
+  function renderBandsList() {
+    if (!dom.bandsList) return;
+    const allBands = EventManager.state.bands || {};
+    const sortedDates = Object.keys(allBands).sort();
+    let html = '';
+
+    sortedDates.forEach(dateKey => {
+      const dayBands = allBands[dateKey] || [];
+      dayBands.forEach(b => {
+        const fg = getContrastColor(b.color);
+        html += `
+          <div class="event-item">
+            <div class="event-info">
+              <span class="modal-band-preview" style="background-color: ${b.color}; color: ${fg}; font-size:0.7rem; padding:1px 6px;">${b.text}</span>
+              <code>${dateKey}</code>
+            </div>
+            <button type="button" class="item-delete-btn" data-date="${dateKey}" data-band-id="${b.id}" title="Eliminar banda">&times;</button>
+          </div>
+        `;
+      });
+    });
+
+    dom.bandsList.innerHTML = html || '<p style="color:#94a3b8; font-size:0.75rem;">No hay bandas añadidas.</p>';
+
+    dom.bandsList.querySelectorAll('.item-delete-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const dateKey = e.target.getAttribute('data-date');
+        const bandId = e.target.getAttribute('data-band-id');
+        EventManager.removeDayBand(dateKey, bandId);
+        renderBandsList();
         updateCalendar();
       });
     });
@@ -1081,6 +1171,7 @@ document.addEventListener('DOMContentLoaded', () => {
       syncHeaderWorkspaceSelect();
       renderMembersList();
       renderEventsList();
+      renderBandsList();
       updateCalendar();
 
       // Transició suau de re-renderitzat visual
@@ -1532,6 +1623,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         renderMembersList();
         renderEventsList();
+        renderBandsList();
         updateCalendar();
         showToast('Calendario y vacaciones cargados');
       } catch (err) {
@@ -1670,6 +1762,44 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Día registrado');
   });
 
+  // Añadir Banda de Color Personalizada desde el Dashboard
+  if (dom.btnAddBand) {
+    dom.btnAddBand.addEventListener('click', () => {
+      const date = dom.bandDate ? dom.bandDate.value : '';
+      const text = dom.bandText ? dom.bandText.value.trim() : '';
+      const color = dom.bandColor ? dom.bandColor.value : '#0ea5e9';
+
+      if (!date || !text) {
+        alert('Introduce la fecha y el texto de la banda.');
+        return;
+      }
+
+      EventManager.addDayBand(date, text, color);
+      if (dom.bandText) dom.bandText.value = '';
+      renderBandsList();
+      updateCalendar();
+      showToast('Banda añadida');
+    });
+  }
+
+  // Añadir Banda de Color Personalizada desde el Modal de Día
+  if (dom.btnModalAddBand) {
+    dom.btnModalAddBand.addEventListener('click', () => {
+      if (!state.selectedDayKey) return;
+      const text = dom.modalBandText ? dom.modalBandText.value.trim() : '';
+      const color = dom.modalBandColor ? dom.modalBandColor.value : '#0ea5e9';
+      if (!text) {
+        alert('Escribe un texto para la banda.');
+        return;
+      }
+      EventManager.addDayBand(state.selectedDayKey, text, color);
+      if (dom.modalBandText) dom.modalBandText.value = '';
+      renderModalBandsList(state.selectedDayKey);
+      renderBandsList();
+      updateCalendar();
+    });
+  }
+
   // Limpiar todos los eventos
   dom.btnClearAllEvents.addEventListener('click', () => {
     if (confirm('¿Seguro que deseas eliminar todos los festivos y cierres registrados?')) {
@@ -1697,10 +1827,12 @@ document.addEventListener('DOMContentLoaded', () => {
     EventManager.removeEvent(state.selectedDayKey);
     EventManager.setDayVacations(state.selectedDayKey, []);
     EventManager.setDayNote(state.selectedDayKey, '');
+    EventManager.clearDayBands(state.selectedDayKey);
     closeDayModal();
     updateCalendar();
     renderMembersList();
     renderEventsList();
+    renderBandsList();
     showToast('Anotaciones del día eliminadas');
   });
 
@@ -1797,6 +1929,7 @@ document.addEventListener('DOMContentLoaded', () => {
             loadActiveCalendarIntoState(active);
             renderMembersList();
             renderEventsList();
+            renderBandsList();
             updateCalendar();
             renderWorkspaceCards();
             showToast('Workspace restaurat amb èxit!');
@@ -1825,10 +1958,12 @@ document.addEventListener('DOMContentLoaded', () => {
   dom.vacationEnd.value = state.startDate;
   dom.vacationSingleDate.value = state.startDate;
   dom.eventDate.value = state.startDate;
+  if (dom.bandDate) dom.bandDate.value = state.startDate;
 
   // Render inicial
   renderMembersList();
   renderEventsList();
+  renderBandsList();
   updateCalendar();
 
   // Expondre funcions auxiliars per diagnòstic i automatització

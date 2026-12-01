@@ -459,6 +459,29 @@
           <button id="btnAddEvent" class="btn btn-primary btn-block">+ Registrar Día</button>
         </div>
 
+        <!-- Custom Color Bands (Below Day Number) -->
+        <div class="card-box">
+          <h4 class="box-title">Bandas de Color (Debajo del número)</h4>
+          <p class="form-hint" style="font-size:0.74rem; color:#64748b; margin-top:-4px; margin-bottom:10px;">
+            Recuadros rectangulares que se muestran bajo el número y pueden coincidir con días coloreados.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="bandDate">Fecha</label>
+            <input type="date" id="bandDate" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bandText">Texto y Color de la Banda</label>
+            <div class="custom-day-type-row">
+              <input type="color" id="bandColor" class="color-picker" value="#0ea5e9" title="Color de la banda">
+              <input type="text" id="bandText" class="form-control" placeholder="Ej: Guardia, Turno A, Reis..." maxlength="32">
+            </div>
+          </div>
+          <button id="btnAddBand" class="btn btn-secondary btn-block">+ Añadir Banda</button>
+          <div id="bandsList" class="events-list" style="margin-top:10px; max-height:140px;">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
         <!-- Active Holidays/Closures List -->
         <div class="d-flex justify-between align-center mb-1">
           <h4 class="sub-section-title mb-0">Días Registrados (<span id="eventCountBadge">0</span>)</h4>
@@ -572,6 +595,21 @@
         <div class="form-group">
           <label class="form-label" for="modalDayNote">Nota / Hito / Entrega escrita</label>
           <input type="text" id="modalDayNote" class="form-control" placeholder="Ej: Lanzamiento V2, Sprint Demo...">
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Custom Color Bands for this Day -->
+        <div class="form-group">
+          <label class="form-label">Bandas de Color (Debajo del número)</label>
+          <div id="modalBandsList" class="modal-bands-list">
+            <!-- Dynamically populated -->
+          </div>
+          <div class="custom-day-type-row">
+            <input type="color" id="modalBandColor" class="color-picker" value="#0ea5e9" title="Color de la banda">
+            <input type="text" id="modalBandText" class="form-control" placeholder="Texto de la banda (ej: Reis, Guardia...)" maxlength="32">
+            <button type="button" id="btnModalAddBand" class="btn btn-secondary btn-sm">+ Añadir</button>
+          </div>
         </div>
       </div>
 

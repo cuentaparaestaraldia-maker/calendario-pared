@@ -20,7 +20,9 @@ const EventManager = {
     // Map de dateKey -> { type: 'holiday'|'closure'|'milestone', title: string }
     events: {},
     // Map de dateKey -> string (notas de texto)
-    notes: {}
+    notes: {},
+    // Map de dateKey -> Array<{ id: string, text: string, color: string }>
+    bands: {}
   },
 
   // Festivos oficiales de España comunes
@@ -337,6 +339,47 @@ const EventManager = {
     this.saveToStorage();
   },
 
+  /* Bandas de color personalizadas (rectángulo debajo del número del día) */
+  getDayBands(dateKey) {
+    if (!this.state.bands || !Array.isArray(this.state.bands[dateKey])) {
+      return [];
+    }
+    return this.state.bands[dateKey];
+  },
+
+  addDayBand(dateKey, text, color = '#0ea5e9') {
+    if (!dateKey || !text || !text.trim()) return null;
+    if (!this.state.bands) this.state.bands = {};
+    if (!Array.isArray(this.state.bands[dateKey])) {
+      this.state.bands[dateKey] = [];
+    }
+    const band = {
+      id: 'b_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      text: text.trim(),
+      color: color || '#0ea5e9'
+    };
+    this.state.bands[dateKey].push(band);
+    this.saveToStorage();
+    return band;
+  },
+
+  removeDayBand(dateKey, bandId) {
+    if (!this.state.bands || !Array.isArray(this.state.bands[dateKey])) return false;
+    this.state.bands[dateKey] = this.state.bands[dateKey].filter(b => b.id !== bandId);
+    if (this.state.bands[dateKey].length === 0) {
+      delete this.state.bands[dateKey];
+    }
+    this.saveToStorage();
+    return true;
+  },
+
+  clearDayBands(dateKey) {
+    if (this.state.bands && this.state.bands[dateKey]) {
+      delete this.state.bands[dateKey];
+      this.saveToStorage();
+    }
+  },
+
   /* Persistencia sincronizada con WorkspaceManager */
   saveToStorage() {
     try {
@@ -358,7 +401,8 @@ const EventManager = {
             members: Array.isArray(active.data.members) ? active.data.members : this.state.members,
             vacations: active.data.vacations || {},
             events: active.data.events || {},
-            notes: active.data.notes || {}
+            notes: active.data.notes || {},
+            bands: active.data.bands || {}
           };
           return;
         }
@@ -371,7 +415,8 @@ const EventManager = {
           members: parsed.members || this.state.members,
           vacations: parsed.vacations || {},
           events: parsed.events || {},
-          notes: parsed.notes || {}
+          notes: parsed.notes || {},
+          bands: parsed.bands || {}
         };
       }
     } catch (e) {
@@ -393,7 +438,8 @@ const EventManager = {
         members: members,
         vacations: (activeCal.data.vacations && typeof activeCal.data.vacations === 'object') ? activeCal.data.vacations : {},
         events: (activeCal.data.events && typeof activeCal.data.events === 'object') ? activeCal.data.events : {},
-        notes: (activeCal.data.notes && typeof activeCal.data.notes === 'object') ? activeCal.data.notes : {}
+        notes: (activeCal.data.notes && typeof activeCal.data.notes === 'object') ? activeCal.data.notes : {},
+        bands: (activeCal.data.bands && typeof activeCal.data.bands === 'object') ? activeCal.data.bands : {}
       };
     }
   },
@@ -410,7 +456,8 @@ const EventManager = {
           members: Array.isArray(parsed.members) ? parsed.members : [],
           vacations: parsed.vacations || {},
           events: parsed.events || {},
-          notes: parsed.notes || {}
+          notes: parsed.notes || {},
+          bands: parsed.bands || {}
         };
         this.saveToStorage();
         return true;

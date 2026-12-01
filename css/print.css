@@ -853,6 +853,16 @@
     padding: 0.5pt 2pt !important;
   }
 
+  .day-custom-band {
+    font-size: 6pt !important;
+    font-weight: 800 !important;
+    padding: 0.8pt 2.5pt !important;
+    border-radius: 1.5pt !important;
+    border: 0.5pt solid rgba(15, 23, 42, 0.25) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   /* Assembly Cut & Overlap Strip */
   .assembly-overlap-footer {
     margin-top: auto !important;
@@ -940,6 +950,7 @@
   body[data-page-size="a3-landscape"] .vacation-bubble { min-width: 6.5mm !important; height: 6.5mm !important; font-size: 8pt !important; border-radius: 3.5mm !important; }
   body[data-page-size="a3-landscape"] .event-title-mini, 
   body[data-page-size="a3-landscape"] .day-note-mini { font-size: 8pt !important; }
+  body[data-page-size="a3-landscape"] .day-custom-band { font-size: 8pt !important; padding: 0.6mm 1.5mm !important; }
   body[data-page-size="a3-landscape"] .event-mini-badge { font-size: 8pt !important; }
   body[data-page-size="a3-landscape"] .month-start-badge,
   body[data-page-size="a3-landscape"] .new-year-badge { font-size: 8.5pt !important; padding: 1mm 2mm !important; }

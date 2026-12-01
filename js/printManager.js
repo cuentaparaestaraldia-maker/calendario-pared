@@ -73,6 +73,17 @@ const PrintManager = {
     return this.UI_LABELS[lang] || this.UI_LABELS.ca;
   },
 
+  getContrastColor(hexColor) {
+    if (!hexColor || typeof hexColor !== 'string' || !hexColor.startsWith('#') || hexColor.length < 7) {
+      return '#ffffff';
+    }
+    const r = parseInt(hexColor.slice(1, 3), 16);
+    const g = parseInt(hexColor.slice(3, 5), 16);
+    const b = parseInt(hexColor.slice(5, 7), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.62 ? '#0f172a' : '#ffffff';
+  },
+
   /**
    * Renderiza el contenido completo del calendario en el contenedor raíz
    */
@@ -535,6 +546,7 @@ const PrintManager = {
     const event = EventManager.getDayEvent(day.dateKey);
     const vacations = EventManager.getDayVacations(day.dateKey);
     const note = EventManager.getDayNote(day.dateKey);
+    const bands = EventManager.getDayBands(day.dateKey);
 
     const isHoliday = (event && event.type === 'holiday');
     const isClosure = (event && event.type === 'closure');
@@ -616,6 +628,14 @@ const PrintManager = {
       html += `<div class="event-title-mini" title="${event.title}">${event.title}</div>`;
     } else if ((isCustom1 || isCustom2) && event.title && (!customCfg || event.title !== customCfg.title)) {
       html += `<div class="event-title-mini" title="${event.title}">${event.title}</div>`;
+    }
+
+    // Bandas personalizables de color (pueden solaparse con días especiales)
+    if (bands.length > 0) {
+      bands.forEach(band => {
+        const fg = this.getContrastColor(band.color);
+        html += `<div class="day-custom-band" style="background-color: ${band.color}; color: ${fg};" title="${band.text}">${band.text}</div>`;
+      });
     }
 
     // Globitos compactos de vacaciones de miembros del equipo en una sola fila horizontal

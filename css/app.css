@@ -1686,6 +1686,51 @@ body.theme-white-duo .td-day.is-custom2 .day-number-giant,
   text-align: center;
 }
 
+.day-custom-band {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1.5px 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  line-height: 1.15;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.modal-bands-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.modal-band-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+
+.modal-band-preview {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Vacation Bubbles Row (Fila horizontal de globitos compactos con iniciales) */
 .vacation-bubbles-row {
   display: flex;
