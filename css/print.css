@@ -714,15 +714,34 @@
     print-color-adjust: exact !important;
   }
 
+  .td-day.year-boundary-top .day-cell-inner {
+    padding-top: 3.2mm !important;
+  }
+
+  .td-day.year-boundary-left .day-cell-inner {
+    padding-left: 3.8mm !important;
+  }
+
+  .day-cell-header:has(.new-year-badge) {
+    justify-content: center !important;
+  }
+
   .new-year-badge {
+    position: relative !important;
+    z-index: 5 !important;
     display: inline-block !important;
     background-color: #1e3a8a !important;
-    color: #ffffff !important;
-    border: 1pt solid #0f172a !important;
-    font-size: 6.5pt !important;
+    color: #fef08a !important;
+    border: 1.2pt solid #eab308 !important;
+    border-radius: 1.5mm !important;
+    font-size: 8.5pt !important;
     font-weight: 900 !important;
-    padding: 0.5mm 1.5mm !important;
-    letter-spacing: 0.04em !important;
+    padding: 0.7mm 2.2mm !important;
+    letter-spacing: 0.07em !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .day-number-container {
@@ -952,8 +971,8 @@
   body[data-page-size="a3-landscape"] .day-note-mini { font-size: 8pt !important; }
   body[data-page-size="a3-landscape"] .day-custom-band { font-size: 8pt !important; padding: 0.6mm 1.5mm !important; }
   body[data-page-size="a3-landscape"] .event-mini-badge { font-size: 8pt !important; }
-  body[data-page-size="a3-landscape"] .month-start-badge,
-  body[data-page-size="a3-landscape"] .new-year-badge { font-size: 8.5pt !important; padding: 1mm 2mm !important; }
+  body[data-page-size="a3-landscape"] .month-start-badge { font-size: 8.5pt !important; padding: 1mm 2mm !important; }
+  body[data-page-size="a3-landscape"] .new-year-badge { font-size: 11pt !important; padding: 1.2mm 3mm !important; }
 
   /* Reglas CSS fijas por número de semanas para garantizar ajuste perfecto en cualquier cliente */
   body[data-weeks-per-page="8"] .week-row { height: 21.2mm !important; min-height: 21.2mm !important; max-height: 21.2mm !important; }

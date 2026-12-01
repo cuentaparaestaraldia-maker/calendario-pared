@@ -1445,21 +1445,39 @@ body.week-col-hidden.equal-weekends.no-month-spine col.col-weekend,
   box-shadow: 1px 0 3px rgba(0, 0, 0, 0.35);
 }
 
+/* Despejar el ribeteado de cambio de año para que la insignia del nuevo año nunca quede cortada */
+.td-day.year-boundary-top .day-cell-inner {
+  padding-top: 11px;
+}
+
+.td-day.year-boundary-left .day-cell-inner {
+  padding-left: 13px;
+}
+
+.day-cell-header:has(.new-year-badge) {
+  justify-content: center;
+}
+
 /* New Year Celebratory Badge */
 .new-year-badge {
+  position: relative;
+  z-index: 5;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  gap: 4px;
   background: linear-gradient(135deg, #1e3a8a, #0f172a);
   color: #fef08a;
-  border: 1.5px solid #eab308;
-  font-size: 0.72rem;
+  border: 2px solid #facc15;
+  font-size: 0.92rem;
   font-weight: 900;
-  padding: 1px 6px;
-  border-radius: 4px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  padding: 2px 8px;
+  border-radius: 5px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 /* Weekend Column Styling - Cuadrantes de fin de semana (+50% de grosor: 3px) y números en negrita */
